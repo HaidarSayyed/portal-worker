@@ -157,3 +157,12 @@ h1{font-size:36px}
 #label[hidden]{display:block!important;padding:24px}
 #label h1{font-size:32px}
 }
+
+.bottom{display:none}
+@media screen and (max-width:850px){
+  body:has(.bottom){padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+  body:has(.bottom) .tabs{display:none}
+  .bottom{display:flex;position:fixed;inset:auto 0 0;z-index:4;background:white;border-top:var(--line);padding:8px 5% calc(8px + env(safe-area-inset-bottom));justify-content:space-around}
+  .bottom a{display:grid;justify-items:center;gap:4px;font-weight:600;font-size:13px;text-decoration:none;min-width:78px;padding:6px;border-radius:24px}
+  .bottom [aria-current]{background:#111;color:#fff}
+}

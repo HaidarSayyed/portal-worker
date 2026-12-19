@@ -34,6 +34,10 @@ function track(box, record) {
   box.prepend(link)
 }
 function printLabel(r) {
+  if (r.quick) {
+    location.href = "/client/book.html?label=" + encodeURIComponent(r.house_awb)
+    return
+  }
   $('#label h1').textContent = r.house_awb
   $('#label p').textContent = [r.sender, r.origin_pin, '→', r.receiver, r.dest_pin, '·', r.weight_kg, 'kg'].join(' ')
   window.print()
@@ -47,7 +51,7 @@ function renderRecords() {
   for (const r of records) {
     const box = item($('#history'), r.origin_pin + ' → ' + r.dest_pin, r.weight_kg + ' kg · ' + money.format(r.selling_price))
     track(box,r)
-    action(box,'Print label',()=>printLabel(r))
+    action(box,r.quick ? 'View label' : 'Print label',()=>printLabel(r))
   }
 }
 function renderDrafts() {

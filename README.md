@@ -37,3 +37,9 @@ npx wrangler d1 execute DB --local --file=seed.sql
 Public tracking returns `{ shipment, events }`. Only supply public city names in status
 updates. Booking accepts client IDs and prices from the caller. Authenticate clients
 and validate prices against trusted rates before exposing booking to the internet.
+
+## Quick booking and thermal labels
+
+Open `/client/book.html`. Quick booking uses client ID 1. The illustrative rates are ₹68 per started 0.5 kg for Standard Surface and ₹136 for Express Air. Replace these estimates with approved tariffs and validate them server-side before accepting commercial orders.
+
+Only the pickup and delivery PINs, actual weight, estimated price and client ID go to the booking API. The label details, payment choice and compliance fields remain in tab storage. Use Shipments → View label to reprint in the same tab. Select 4 × 6 inch paper at actual size with browser headers and footers disabled.
