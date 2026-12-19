@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Shipments &amp; GST Billing · Eagle Ops</title>
+<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<link rel="stylesheet" href="/client/orders.css"><script defer src="/client/orders.js"></script>
+</head><body class="client orders">
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops</a>
+<nav class="tabs" aria-label="Client portal">
+<a href="/client/book.html">Book Shipment</a><a href="/client/orders.html" aria-current="page">Orders</a>
+<a href="/client/#pickup">Pickup</a><a href="/client/track">Track</a><a href="/client/#more">More</a>
+</nav><span class="pill">Client Portal</span></header>
+<main>
+  <div class="row between"><h1>My Shipments &amp; GST Billing</h1>
+    <div class="row"><button id="lock" hidden>Lock</button><button class="primary" id="invoice" disabled>View Monthly GST Invoice</button></div>
+  </div>
+  <p id="message" role="status">Loading shipments…</p>
+  <div id="dashboard" hidden>
+    <dl class="card summary">
+      <div><dt>Total Shipments</dt><dd id="total"></dd></div>
+      <div><dt>In Transit / Active</dt><dd id="active"></dd></div>
+      <div><dt>Delivered</dt><dd id="delivered"></dd></div>
+      <div><dt>Total Billing (₹)</dt><dd id="billing"></dd></div>
+    </dl>
+    <div class="row between toolbar">
+      <div class="row" id="filters" role="group" aria-label="Shipment status">
+        <button aria-pressed="true">All</button><button aria-pressed="false">Active</button><button aria-pressed="false">Delivered</button>
+      </div>
+      <input type="search" aria-label="Search House AWB or pincode" placeholder="Search House AWB or pincode">
+    </div>
+    <section class="card scroll">
+      <div class="row between heading"><h2>Shipments <span id="count" class="pill"></span></h2><div class="row"><a href="/client/#shipments">Saved labels</a><button id="refresh">Refresh</button></div></div>
+      <table><thead><tr><th>House AWB</th><th>Route</th><th>Weight</th><th>Status</th><th>Selling Price</th><th>Date</th><th>Actions</th></tr></thead><tbody></tbody></table>
+      <p id="empty" hidden>No matching shipments.</p>
+    </section>
+  </div>
+</main>
+<dialog id="unlock" aria-labelledby="accessTitle"><form>
+  <h2 id="accessTitle">Staff access · Orders</h2>
+  <label>Ops API key<input id="key" type="password" required autocomplete="off"></label>
+  <small>Staff only. Never share the Ops key with customers.</small>
+  <p role="status"></p>
+  <div class="row"><a class="button" href="/">Home</a><button class="primary">View orders</button></div>
+</form></dialog>
+<dialog id="statement" aria-labelledby="title">
+  <div class="row between controls">
+    <label>Billing month <select id="month"></select></label>
+    <button id="close">Close</button>
+  </div>
+  <article id="sheet">
+    <div class="row between"><div class="brand"><img alt="" src="/eagle.svg">Eagle Ops</div><h2 id="title">GST Tax Invoice</h2></div>
+    <p id="period"></p>
+    <div class="buyer"><small>Bill to</small><strong id="name"></strong><span id="gstin"></span></div>
+    <p>SAC 996812 · Courier &amp; Cargo Services</p>
+    <div id="lines"></div>
+    <dl class="amounts">
+      <div><dt>Subtotal</dt><dd id="subtotal"></dd></div>
+      <div><dt>CGST (9%)</dt><dd id="cgst"></dd></div>
+      <div><dt>SGST (9%)</dt><dd id="sgst"></dd></div>
+      <div><dt>Grand Total</dt><dd id="grand"></dd></div>
+    </dl>
+    <small>Draft · For review before tax invoice issuance.</small>
+  </article>
+  <button class="primary wide" id="print">Print / Save PDF</button>
+</dialog>
+<div id="paper"></div>
+<nav class="bottom" aria-label="Quick navigation">
+  <a href="/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg>Home</a>
+  <a href="/client/book.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7l9-4 9 4v10l-9 4-9-4ZM3 7l9 4 9-4M12 11v10M8 5l9 4"/></svg>Book</a>
+  <a href="/client/orders.html" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v18H5ZM9 8h6M9 12h6M9 16h4"/></svg>Orders</a>
+  <a href="/client/track.html"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Track</a>
+</nav>
+</body></html>

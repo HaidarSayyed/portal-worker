@@ -1,4 +1,4 @@
-import { Hono, type Context } from 'hono'
+import { Hono, type Context, type MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 
 type Bindings = {
@@ -40,12 +40,13 @@ function amount(value: unknown): value is number {
 
 app.get('/api/health', (c) => c.json({ ok: true }))
 
-app.use('/api/ops/*', async (c, next) => {
+const requireOps: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) => {
   c.header('Cache-Control', 'no-store')
   const key = c.env.OPS_API_KEY ?? (c.env.LOCAL_DEV === 'true' ? 'dev-ops-key' : undefined)
   if (!key || c.req.header('X-Ops-Key') !== key) return c.json({ error: 'Unauthorized' }, 401)
   await next()
-})
+}
+app.use('/api/ops/*', requireOps)
 
 // Register after Ops authentication and before the smaller JSON body limit.
 const podLimit = 500 * 1024
@@ -106,6 +107,33 @@ app.get('/api/public/pod/:house_awb', async c => {
     'X-Content-Type-Options': 'nosniff',
     'Cache-Control': 'public, max-age=86400',
   } })
+})
+
+// v0 has one client account. Never use a caller-supplied ID as authorization.
+app.get('/api/client/shipments', requireOps, async c => {
+  c.header('Cache-Control', 'private, no-store')
+  if (c.req.query('client_id') !== '1') return c.json({ error: 'Invalid client' }, 400)
+
+  // Bound each JSON response. The cursor stays in a header, outside the public projection.
+  const before = c.req.query('before') ?? ''
+  const awb = c.req.query('awb') ?? ''
+  if (!!before !== !!awb || before.length > 40 || awb.length > 60) {
+    return c.json({ error: 'Invalid cursor' }, 400)
+  }
+  const cursor = before ? 'AND (s.created_at, s.house_awb) < (?, ?)' : ''
+  const query = c.env.DB.prepare(`
+    SELECT s.house_awb, s.origin_pin, s.dest_pin, s.weight_kg, s.selling_price,
+           s.branded_status, s.approved_pod_key, s.created_at,
+           c.name AS client_name, c.gstin AS client_gstin
+    FROM shipments s JOIN clients c ON c.id = s.client_id
+    WHERE s.client_id = ? ${cursor}
+    ORDER BY s.created_at DESC, s.house_awb DESC LIMIT 101`)
+  const { results } = await (before ? query.bind(1, before, awb) : query.bind(1)).all()
+  if (results.length > 100) {
+    results.pop()
+    c.header('X-Has-More', '1')
+  }
+  return c.json(results)
 })
 
 app.post('/api/client/book', async (c) => {

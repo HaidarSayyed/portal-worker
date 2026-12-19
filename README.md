@@ -2,7 +2,9 @@
 
 Use Node.js 24 and run `npm ci`, then `npm run dev`. Wrangler emulates D1 locally.
 Visit /client/ for booking, /client/track for public tracking, and /ops/dispatch for the Control Tower.
-Client booking history, preferences and pickup drafts use tab storage. Pickup drafts must be shared with dispatch separately. The billing view shows booked amounts, without generating GST invoices.
+Client booking history, preferences and pickup drafts use tab storage. Pickup drafts must be shared with dispatch separately. The staff-only /client/orders.html page uses the existing Ops key for client 1 until client sign-in is available. Do not distribute the key to clients. Locking Orders also locks Ops in this tab. The browser fetches 100 shipments per request, following the last booking timestamp and AWB while X-Has-More is set. Apply the index in schema.sql to existing databases for efficient paging.
+
+Monthly GST previews use all shipments booked in the selected IST month. Selling prices are treated as taxable amounts before 9% CGST and 9% SGST. These are draft statements without an issued invoice number or supplier tax information.
 Ops profitability uses mapped costs only for margin. The POD queue filters shipments without approved proof.
 GET /api/health returns {"ok":true} and checks liveness only.
 

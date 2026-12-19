@@ -55,3 +55,6 @@ CREATE TABLE IF NOT EXISTS pods (
     image_data BLOB NOT NULL,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+CREATE INDEX IF NOT EXISTS idx_shipments_client_date_awb
+    ON shipments(client_id, created_at DESC, house_awb DESC);

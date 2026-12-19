@@ -5,6 +5,10 @@ state=$(mktemp -d)
 for sql in schema.sql seed.sql; do
   node_modules/.bin/wrangler d1 execute DB --local --persist-to "$state" --file="$sql" --json >"$state/$sql.json"
 done
+node_modules/.bin/wrangler d1 execute DB --local --persist-to "$state" --json --command="
+  INSERT INTO clients(name) VALUES ('Other client');
+  INSERT INTO shipments(client_id,house_awb,origin_pin,dest_pin,weight_kg,selling_price)
+  VALUES (2,'OTHER001','110001','400001',1,400);" >/dev/null
 node_modules/.bin/wrangler dev --local --ip 127.0.0.1 --port 8794 --persist-to "$state" >"$state/server.log" 2>&1 &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true' EXIT
@@ -18,8 +22,12 @@ request() {
   if [[ $code != "$expected" ]]; then cat "$state/body"; exit 1; fi
 }
 check() { jq -e "$@" "$state/body" >/dev/null || { cat "$state/body"; exit 1; }; }
-for path in / /ops/dispatch.html /ops/ledger.html /ops/ledger.js /ops/ledger.css /ops/settlement.js /client/book.html /client/book.css /client/book.js; do
+for path in / /ops/dispatch.html /ops/ledger.html /ops/ledger.js /ops/ledger.css /ops/settlement.js /client/book.html /client/book.css /client/book.js /client/track.html /client/orders.html /client/orders.css /client/orders.js; do
   curl -fsSL "${base%/api}$path" -o "$state/static"
+  case "$path" in
+    /|/client/book.html|/client/track.html|/client/orders.html)
+      grep -q 'href="/client/orders.html".*Orders</a>' "$state/static" ;;
+  esac
   case "$path" in
     /ops/*.html) grep -q 'href="/ops/ledger.html"' "$state/static" ;;
     /client/book.html) grep -q 'class="thermal-label"' "$state/static" ;;
@@ -78,3 +86,16 @@ request 200 "ops/pod/$id" "${key[@]}" -H 'Content-Type: image/jpeg' --data-binar
 request 200 "public/pod/$awb"
 cmp "$state/full.jpg" "$state/body"
 echo 'POD checks passed'
+
+request 401 'client/shipments?client_id=1'
+request 401 'client/shipments?client_id=1' -H 'X-Ops-Key: invalid'
+request 400 'client/shipments?client_id=2' "${key[@]}"
+request 200 'client/shipments?client_id=1' "${key[@]}" -D "$state/client-headers"
+grep -iq '^cache-control: private, no-store' "$state/client-headers"
+check --arg awb "$awb" '
+ length==3 and
+ all(.[]; keys==["approved_pod_key","branded_status","client_gstin","client_name","created_at","dest_pin","house_awb","origin_pin","selling_price","weight_kg"]) and
+ (map(.created_at)==(map(.created_at)|sort|reverse)) and
+ any(.[]; .house_awb==$awb and .approved_pod_key==$awb and .selling_price==100 and .client_name=="Demo Textiles") and
+ (tostring|test("OTHER001|PRIVATE|SECRET|UNDELIVERED|Sample Freight|VND-001|HUB_DEPARTED")|not)'
+echo "Client shipment projection checks passed"
