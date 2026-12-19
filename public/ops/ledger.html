@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vendor Settlement Ledger · Eagle Ops</title>
+<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<link rel="stylesheet" href="/ops/ledger.css"><script type="module" src="/ops/ledger.js"></script>
+</head><body class="tower ledger">
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops · Control Tower</a>
+<nav class="tabs" aria-label="Control tower"><a href="/ops/dispatch.html">Dispatch</a><a aria-current="page" href="/ops/ledger.html">Ledger</a><a href="/ops/dispatch.html#proofs">POD Verification</a></nav><button id="lock">Lock desk</button></header>
+<main>
+<div class="row between"><h1>Vendor Settlement Ledger</h1><button id="refresh">↻ Refresh</button></div>
+<p id="notice" role="status"></p>
+<div id="report" hidden>
+<div class="card stats">
+<div>Gross Client Billing<strong id="gross"></strong><small id="volume"></small></div>
+<div>Total Vendor Payable<strong id="cost"></strong><small id="mapped"></small></div>
+<div>Net Margin<strong id="net"></strong><small id="percent"></small></div>
+<div>Margin Alerts<strong id="alerts"></strong><small id="exceptions"></small></div>
+</div>
+<section class="card panel">
+<div class="row between"><h2>Volume &amp; Margin</h2>
+<div class="row" id="period" role="group" aria-label="Ledger filters">
+<button data-days="0" aria-pressed="true">All</button><button data-days="7" aria-pressed="false">7 days</button>
+<button data-days="14" aria-pressed="false">14 days</button><button id="only" aria-pressed="false">Alerts Only</button>
+</div></div>
+<div class="legend row"><i></i> Net Margin <i class="hatch"></i> Vendor Cost</div>
+<div id="chart" aria-label="Daily cost and margin in rupees"></div>
+<small>Booking dates in IST · Amounts for mapped shipments only. Losses extend below zero.</small>
+</section>
+<section class="card scroll">
+<div class="row between heading"><h2>Reconciliation <span class="pill" id="count"></span></h2>
+<button class="primary" id="export">Export CSV</button></div>
+<table><thead><tr><th>House AWB</th><th>Client</th><th>Vendor &amp; Vendor AWB</th><th>Weight (kg)</th><th>Selling Price</th><th>Buying Cost</th><th>Net Profit</th><th>Status</th></tr></thead>
+<tbody></tbody></table><p id="empty" hidden>No shipments match these filters.</p>
+</section></div></main>
+<dialog id="access" aria-labelledby="accessTitle"><form>
+<h2 id="accessTitle">Unlock settlement ledger</h2>
+<label>Ops API key<input required type="password" autocomplete="off" id="key" placeholder="Enter your key"></label>
+<small>Saved for this tab only.</small><p role="status"></p>
+<div class="row"><button class="primary">Unlock</button></div></form></dialog>
+</body></html>

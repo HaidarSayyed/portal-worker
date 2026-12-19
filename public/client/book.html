@@ -72,16 +72,30 @@
     </form>
     <aside class="panel card" id="review">
       <div class="row between"><h2>Label &amp; Summary</h2><span class="pill">4 × 6 in</span></div>
-      <article id="thermal" aria-label="House AWB label">
-        <div class="line"><strong>Eagle Ops</strong><span id="mode"></span></div>
-        <div class="code">
-          <small>HOUSE AWB</small><b id="house">Awaiting booking</b>
-          <svg id="barcode" role="img" aria-label="House AWB barcode" hidden></svg>
+      <article class="thermal-label" aria-label="House AWB label">
+        <div class="waybill-head">
+          <div><strong>EAGLE OPS</strong><small>EXPRESS LOGISTICS</small></div>
+          <div class="service-stamp"><b id="mode"></b><b id="method"></b></div>
         </div>
-        <div class="line"><b id="route"></b><b id="mass"></b></div>
-        <div class="recipient"><small>DELIVER TO</small><strong id="recipient"></strong><div id="destination"></div><b id="phone"></b></div>
-        <div class="from"><small>FROM</small><div id="sender"></div></div>
-        <div class="line"><b id="method"></b><span id="declared"></span></div>
+        <div class="routing">
+          <div><small>DEST PIN</small><strong id="pin"></strong></div>
+          <div><b id="route"></b><time id="date"></time></div>
+        </div>
+        <div class="code">
+          <svg id="barcode" aria-label="House AWB barcode" role="img" shape-rendering="crispEdges" hidden></svg>
+          <b id="house">Awaiting booking</b>
+        </div>
+        <div class="recipient">
+          <small>DELIVER TO:</small>
+          <strong id="recipient"></strong>
+          <div id="destination"></div>
+          <b id="phone"></b>
+        </div>
+        <div class="metadata">
+          <div><small>SHIP FROM:</small><b id="sender"></b><div id="contact"></div><div id="origin"></div></div>
+          <div><small>CHARGEABLE WEIGHT</small><b id="mass"></b><div id="size"></div><div id="billNumber" hidden></div></div>
+        </div>
+        <footer>Track at eagle-ops · Zero third-party vendor details</footer>
       </article>
       <div class="row between total"><span>Estimated price</span><strong id="price"></strong></div>
       <div id="actions" hidden>

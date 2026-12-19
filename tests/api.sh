@@ -18,6 +18,13 @@ request() {
   if [[ $code != "$expected" ]]; then cat "$state/body"; exit 1; fi
 }
 check() { jq -e "$@" "$state/body" >/dev/null || { cat "$state/body"; exit 1; }; }
+for path in / /ops/dispatch.html /ops/ledger.html /ops/ledger.js /ops/ledger.css /ops/settlement.js /client/book.html /client/book.css /client/book.js; do
+  curl -fsSL "${base%/api}$path" -o "$state/static"
+  case "$path" in
+    /ops/*.html) grep -q 'href="/ops/ledger.html"' "$state/static" ;;
+    /client/book.html) grep -q 'class="thermal-label"' "$state/static" ;;
+  esac
+done
 key=(-H 'X-Ops-Key: dev-ops-key')
 request 401 ops/shipments
 request 401 ops/status --json '{}'

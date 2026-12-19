@@ -43,3 +43,7 @@ and validate prices against trusted rates before exposing booking to the interne
 Open `/client/book.html`. Quick booking uses client ID 1. The illustrative rates are ₹68 per started 0.5 kg for Standard Surface and ₹136 for Express Air. Replace these estimates with approved tariffs and validate them server-side before accepting commercial orders.
 
 Only the pickup and delivery PINs, actual weight, estimated price and client ID go to the booking API. The label details, payment choice and compliance fields remain in tab storage. Use Shipments → View label to reprint in the same tab. Select 4 × 6 inch paper at actual size with browser headers and footers disabled.
+
+## Settlement ledger
+
+Open `/ops/ledger.html` in the same tab as Dispatch to reuse the Ops key. Filters and CSV export use the current shipment snapshot. Refresh to fetch new data. Day windows include today in IST. Gross billing covers all filtered shipments. Payable and margin use known costs only, with mapped sales as the percentage denominator. Missing mappings, zero sales and margins strictly below 18% require review. Run `node tests/settlement.test.js` for the calculation and export checks.

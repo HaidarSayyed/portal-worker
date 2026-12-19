@@ -43,16 +43,31 @@ function barcode(awb) {
   svg.removeAttribute('hidden')
 }
 
+function weights(r) {
+  const volume = dimensions.reduce((v,k) => v * Math.max(0,Number(r[k] || 0)),1) / 5000
+  const units = Math.ceil(Math.max(volume,r.weight_kg) * 2 - 1e-9)
+  return {volume,units}
+}
+
+const bookingDate = new Intl.DateTimeFormat('en-IN',{
+  day:'2-digit',month:'short',year:'numeric',timeZone:'Asia/Kolkata'
+})
 function preview(r) {
-  text('mode',r.service)
+  text('mode',r.service === 'Express Air' ? 'AIR' : 'SURFACE')
+  text('method',r.payment === 'Monthly Credit' ? 'CREDIT' : r.payment.toUpperCase())
+  text('pin',r.dest_pin || '------')
   text('route',(r.origin_pin || 'Origin') + ' → ' + (r.dest_pin || 'Dest.'))
-  text('mass',kg(r.weight_kg))
+  text('date',r.quick && !r.bookedAt ? 'Date unavailable' : bookingDate.format(new Date(r.bookedAt || Date.now())))
+  text('mass',kg(weights(r).units / 2))
+  text('size',dimensions.every(k=>r[k]) ? dimensions.map(k=>r[k]).join(' × ') + ' cm' : 'Dimensions —')
+  find('billNumber').hidden = !r.bill
+  text('billNumber',r.bill ? 'E-Way Bill # ' + r.bill : '')
   text('recipient',r.receiver || 'Receiver name')
   text('phone',r.receiver_phone)
   text('destination',[r.address,r.dest_pin].filter(Boolean).join(' · ') || 'Delivery address')
-  text('sender',[r.sender,r.sender_phone].filter(Boolean).join(' · ') || 'Sender details')
-  text('method',r.payment)
-  text('declared','Value ' + money.format(Number(r.declared)))
+  text('sender',r.sender || 'Sender name')
+  text('contact',r.sender_phone)
+  text('origin',r.origin_pin)
   text('price',money.format(r.selling_price))
 }
 
@@ -68,9 +83,8 @@ function update() {
   }
   fields.address.setCustomValidity(fields.address.value.trim() ? '' : 'Enter the delivery address.')
   const r = Object.fromEntries(new FormData(form))
-  const volume = dimensions.reduce((v,k) => v * Math.max(0,Number(r[k])),1) / 5000
   r.weight_kg = Math.max(0,Number(r.weight_kg))
-  const units = Math.ceil(Math.max(volume,r.weight_kg) * 2 - 1e-9)
+  const {volume,units} = weights(r)
   text('volume',kg(volume))
   text('billable',kg(units / 2))
   text('surface',money.format(units * rates['Standard Surface']))
@@ -119,7 +133,7 @@ form.onsubmit = async event => {
     text('notice', error.message)
     return
   }
-  const record = {...r,...result,quick:true}
+  const record = {...r,...result,quick:true,bookedAt:new Date().toISOString()}
   booked(record)
   try {
     sessionStorage.setItem('eagle.records',JSON.stringify([record,...read('records',[])]))

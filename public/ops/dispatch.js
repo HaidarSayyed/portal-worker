@@ -16,8 +16,6 @@ function lock() {
   key = null
   sessionStorage.removeItem('opsKey')
   rows = []
-  $('#figures').replaceChildren()
-  $('#bars').replaceChildren()
   $('tbody').replaceChildren()
   $('#names').replaceChildren()
   $('#count').textContent = notice.textContent = search.value = ''
@@ -77,60 +75,17 @@ function estimate() {
 }
 cost.oninput = estimate
 
-function overview() {
-  const mapped = rows.filter(s => s.buying_cost != null)
-  const sum = (items,field) => items.reduce((n,s) => n + s[field],0)
-  const payable = sum(mapped,'buying_cost')
-  const billed = sum(mapped,'selling_price')
-  const margin = billed - payable
-  const figures = $('#figures')
-  figures.replaceChildren()
-  const stats = [
-    ['Gross client billing',currency.format(sum(rows,'selling_price'))],
-    ['Vendor payable',currency.format(payable)],
-    ['Mapped margin',currency.format(margin) + (billed ? ' · ' + (100 * margin/billed).toFixed(1) + '%' : '')],
-    ['Below 18%',rows.filter(filters.alert).length]
-  ]
-  for (const [label,value] of stats) {
-    const box = document.createElement('div')
-    box.className = 'entry'
-    const number = document.createElement('strong')
-    number.textContent = value
-    box.append(label,number)
-    figures.append(box)
-  }
-  const bars = $('#bars')
-  bars.replaceChildren()
-  const fmt = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
-  const days = Array.from({length:7},(_,i) => fmt.format(Date.now() - (6-i)*86400000))
-  const daily = days.map(day => rows.filter(s => {
-    const timestamp = Date.parse(s.created_at?.replace(' ','T').replace(/(T[0-9:]+)$/, '$1Z'))
-    return Number.isFinite(timestamp) && fmt.format(timestamp) === day
-  }))
-  const peak = Math.max(1,...daily.map(items => sum(items,'selling_price')))
-  daily.forEach((items,i) => {
-    const total = sum(items,'selling_price')
-    const margin = items.reduce((n,s) => n + (s.margin_amount ?? 0),0)
-    const bar = document.createElement('div')
-    bar.style.setProperty('--height',100 * total/peak + '%')
-    bar.textContent = days[i].split(' ')[0]
-    bar.title = days[i] + ' · ' + items.length + ' shipments · ' + currency.format(total) + ' billed · ' + currency.format(margin) + ' mapped margin'
-    bars.append(bar)
-  })
-}
 function switchDesk() {
-  const desk = ['#profit','#proofs'].includes(location.hash) ? location.hash : '#dispatch'
-  const profit = desk === '#profit'
-  const proofs = desk === '#proofs'
+  if (location.hash === '#profit') return location.replace('/ops/ledger.html')
+  const proofs = location.hash === '#proofs'
   for (const a of document.querySelectorAll('.tabs a')) {
-    if (a.hash === desk) a.setAttribute('aria-current','page')
+    if (a.pathname.endsWith('dispatch.html') && a.hash === (proofs ? '#proofs' : '')) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   }
-  $('h1').textContent = profit ? 'Profitability & Reconciliation' : proofs ? 'POD Verification & Redaction' : 'Vendor Dispatch & AWB Mapping'
+  $('h1').textContent = proofs ? 'POD Verification & Redaction' : 'Vendor Dispatch & AWB Mapping'
   document.title = $('h1').textContent + ' · Eagle Ops'
-  $('#queue').textContent = profit ? 'Reconciliation Ledger' : proofs ? 'POD Queue' : 'Active Dispatch Queue'
-  $('#book').hidden = !local || profit || proofs
-  $('#volume').hidden = $('#figures').hidden = !profit
+  $('#queue').textContent = proofs ? 'POD Queue' : 'Active Dispatch Queue'
+  $('#book').hidden = !local || proofs
   filter = proofs ? 'pending' : 'all'
   search.value = ''
   if (access.open || !key) return
@@ -142,7 +97,6 @@ for (const button of document.querySelectorAll('#filters button')) {
 }
 
 function render() {
-  if (location.hash === '#profit') overview()
   for (const button of document.querySelectorAll('#filters button')) {
     button.setAttribute('aria-pressed', String(button.dataset.filter === filter))
   }
@@ -252,3 +206,7 @@ $('#book').onclick = e => run(e.currentTarget,async () => {
 switchDesk()
 if (key) run($('#refresh'), refresh)
 else lock()
+
+window.addEventListener('pageshow', e => {
+  if (e.persisted && key !== sessionStorage.getItem('opsKey')) lock()
+})

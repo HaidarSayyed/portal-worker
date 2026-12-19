@@ -5,14 +5,12 @@
 <link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
 <script defer src="/ops/dispatch.js"></script></head>
 <body class="tower">
-<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops</a>
-<nav class="tabs" aria-label="Control tower"><a href="#dispatch">Dispatch</a><a href="#profit">Profitability</a><a href="#proofs">POD Verification</a></nav><button id="lock">Lock desk</button></header>
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops · Control Tower</a>
+<nav class="tabs" aria-label="Control tower"><a href="/ops/dispatch.html">Dispatch</a><a href="/ops/ledger.html">Ledger</a><a href="/ops/dispatch.html#proofs">POD Verification</a></nav><button id="lock">Lock desk</button></header>
 <main>
-<small>Control Tower</small>
+
 <div class="row between"><h1>Vendor Dispatch &amp; AWB Mapping</h1><button class="primary" id="book">+ New Test Booking</button></div>
 <p role="status"></p>
-<div class="metrics" id="figures"></div>
-<section class="panel card" id="volume" hidden><h2>Volume &amp; Margin</h2><p class="muted">Billing by booking date · last 7 days · IST</p><div id="bars"></div></section>
 <div class="row between toolbar"><input type="search" placeholder="Search House AWB, Vendor AWB or client" aria-label="Search House AWB, Vendor AWB or client"><span class="muted" id="count"></span><button id="refresh">↻ Refresh</button></div>
 <div id="filters" class="row">
 <button data-filter="all">All</button><button data-filter="open">Unassigned</button><button data-filter="moving">In Transit</button>
