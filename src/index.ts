@@ -196,6 +196,6 @@ app.post('/api/ops/status', async (c) => {
 })
 
 app.onError((_error, c) => c.json({ error: 'Internal server error' }, 500))
-app.notFound((c) => c.json({ error: 'Not found' }, 404))
+app.all('/api/*', (c) => c.json({ error: 'Not found' }, 404))
 
 export default app

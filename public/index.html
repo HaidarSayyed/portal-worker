@@ -3,15 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Choose a workspace</title>
-  <link rel="stylesheet" href="/style.css">
+  <title>Eagle Ops · Shipment services</title>
+  <link rel="icon" href="/eagle.svg">
+  <link rel="stylesheet" href="/eagle.css">
+  <style>
+    body { min-height: 100svh; display: grid; place-items: center; }
+    main { max-width: 440px; padding: clamp(24px, 5vw, 44px); text-align: center; }
+    h1 { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 38px; }
+    .parcel { display: block; width: 85%; margin: 30px auto; }
+    nav { display: grid; gap: 12px; }
+    .button { min-height: 50px; font-size: 16px; }
+  </style>
 </head>
 <body>
-  <main>
-    <small>WORKSPACES / 00</small>
-    <h1>Choose a workspace</h1>
-    <a href="/client/track">Client Portal</a>
-    <a href="/ops/dispatch">Internal Ops Console</a>
+  <main class="card">
+    <h1><img src="/eagle.svg" width="48" alt="">Eagle Ops</h1>
+    <img class="parcel" src="/parcel.svg" alt="">
+    <nav aria-label="Shipment services">
+      <a class="button primary" href="/client/track.html">Track a shipment</a>
+      <a class="button" href="/ops/dispatch.html">Open dispatch desk</a>
+    </nav>
   </main>
 </body>
 </html>
