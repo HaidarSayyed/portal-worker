@@ -4,10 +4,14 @@
 <title>Track shipment · Eagle Ops</title>
 <link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
 <script defer src="/client/track.js"></script></head>
-<body>
-<header><div class="brand"><img src="/eagle.svg" alt="">Eagle Ops</div><span class="pill">Shipment tracking</span></header>
+<body class="client">
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops</a>
+<nav class="tabs" aria-label="Client portal">
+<a href="/client/#book">Book Shipment</a><a href="/client/#shipments">Shipments</a>
+<a href="/client/#pickup">Pickup</a><a aria-current="page" href="/client/track">Track</a><a href="/client/#more">More</a>
+</nav><span class="pill">Public Tracking</span></header>
 <main class="track">
-<h1>Track your shipment</h1>
+<h1>Track Shipment</h1>
 <form class="card row search">
 <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="awb" aria-label="Track shipment ID" placeholder="Track shipment ID" required maxlength="60" autocomplete="off">
@@ -20,10 +24,10 @@
 <div id="result" hidden>
 <dl class="card summary">
 <div><dt>House AWB</dt><dd id="number"></dd></div>
-<div><dt>Branded status</dt><dd><span class="pill" id="milestone"></span></dd></div>
+<div><dt>Status</dt><dd><span class="pill" id="milestone"></span></dd></div>
 <div><dt>Route</dt><dd id="route"></dd></div>
 <div><dt>Weight</dt><dd id="weight"></dd></div></dl>
 <div class="details">
-<section class="card"><h2>Shipment timeline</h2><ol></ol></section>
-<section class="card"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 15l2 2 5-5"/></svg>Proof of delivery</h2><div id="proof" aria-live="polite"></div></section>
+<section class="card"><h2>Shipment Journey <span class="pill" id="steps"></span></h2><ol></ol></section>
+<section class="card"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 15l2 2 5-5"/></svg>Proof of Delivery</h2><div id="proof" aria-live="polite"></div></section>
 </div></div></main></body></html>

@@ -16,6 +16,8 @@ function lock() {
   key = null
   sessionStorage.removeItem('opsKey')
   rows = []
+  $('#figures').replaceChildren()
+  $('#bars').replaceChildren()
   $('tbody').replaceChildren()
   $('#names').replaceChildren()
   $('#count').textContent = notice.textContent = search.value = ''
@@ -55,15 +57,101 @@ function openEditor(row, map) {
     input.disabled = input.closest('section').hidden
     input.value = map ? row[input.name] ?? '' : ''
   }
+  estimate()
   edit.showModal()
 }
 
+let filter = 'all'
+const filters = {
+  all: () => true,
+  open: s => !s.vendor_awb,
+  moving: s => /transit/i.test(s.branded_status),
+  alert: s => s.margin_alert,
+  pending: s => !s.approved_pod_key
+}
+const cost = $('#mapping input[name=buying_cost]')
+function estimate() {
+  const price = selected.selling_price
+  $('#estimate').textContent = price && cost.value
+    ? 'Estimated margin · ' + (100 * (price - Number(cost.value)) / price).toFixed(2) + '%' : ''
+}
+cost.oninput = estimate
+
+function overview() {
+  const mapped = rows.filter(s => s.buying_cost != null)
+  const sum = (items,field) => items.reduce((n,s) => n + s[field],0)
+  const payable = sum(mapped,'buying_cost')
+  const billed = sum(mapped,'selling_price')
+  const margin = billed - payable
+  const figures = $('#figures')
+  figures.replaceChildren()
+  const stats = [
+    ['Gross client billing',currency.format(sum(rows,'selling_price'))],
+    ['Vendor payable',currency.format(payable)],
+    ['Mapped margin',currency.format(margin) + (billed ? ' · ' + (100 * margin/billed).toFixed(1) + '%' : '')],
+    ['Below 18%',rows.filter(filters.alert).length]
+  ]
+  for (const [label,value] of stats) {
+    const box = document.createElement('div')
+    box.className = 'entry'
+    const number = document.createElement('strong')
+    number.textContent = value
+    box.append(label,number)
+    figures.append(box)
+  }
+  const bars = $('#bars')
+  bars.replaceChildren()
+  const fmt = new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',year:'numeric'})
+  const days = Array.from({length:7},(_,i) => fmt.format(Date.now() - (6-i)*86400000))
+  const daily = days.map(day => rows.filter(s => {
+    const timestamp = Date.parse(s.created_at?.replace(' ','T').replace(/(T[0-9:]+)$/, '$1Z'))
+    return Number.isFinite(timestamp) && fmt.format(timestamp) === day
+  }))
+  const peak = Math.max(1,...daily.map(items => sum(items,'selling_price')))
+  daily.forEach((items,i) => {
+    const total = sum(items,'selling_price')
+    const margin = items.reduce((n,s) => n + (s.margin_amount ?? 0),0)
+    const bar = document.createElement('div')
+    bar.style.setProperty('--height',100 * total/peak + '%')
+    bar.textContent = days[i].split(' ')[0]
+    bar.title = days[i] + ' · ' + items.length + ' shipments · ' + currency.format(total) + ' billed · ' + currency.format(margin) + ' mapped margin'
+    bars.append(bar)
+  })
+}
+function switchDesk() {
+  const desk = ['#profit','#proofs'].includes(location.hash) ? location.hash : '#dispatch'
+  const profit = desk === '#profit'
+  const proofs = desk === '#proofs'
+  for (const a of document.querySelectorAll('.tabs a')) {
+    if (a.hash === desk) a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  }
+  $('h1').textContent = profit ? 'Profitability & Reconciliation' : proofs ? 'POD Verification & Redaction' : 'Vendor Dispatch & AWB Mapping'
+  document.title = $('h1').textContent + ' · Eagle Ops'
+  $('#queue').textContent = profit ? 'Reconciliation Ledger' : proofs ? 'POD Queue' : 'Active Dispatch Queue'
+  $('#book').hidden = !local || profit || proofs
+  $('#volume').hidden = $('#figures').hidden = !profit
+  filter = proofs ? 'pending' : 'all'
+  search.value = ''
+  if (access.open || !key) return
+  render()
+}
+window.onhashchange = switchDesk
+for (const button of document.querySelectorAll('#filters button')) {
+  button.onclick = () => { filter = button.dataset.filter; render() }
+}
+
 function render() {
+  if (location.hash === '#profit') overview()
+  for (const button of document.querySelectorAll('#filters button')) {
+    button.setAttribute('aria-pressed', String(button.dataset.filter === filter))
+  }
   const query = search.value.trim().toLowerCase()
   const body = $('tbody')
   body.replaceChildren()
   const labels = Array.from(document.querySelectorAll('th'), th => th.textContent)
   for (const s of rows) {
+    if (!filters[filter](s)) continue
     if (![s.house_awb,s.client_name,s.vendor_awb].some(v => v?.toLowerCase().includes(query))) continue
     const tr = body.insertRow()
     function cell(value, detail) {
@@ -82,7 +170,7 @@ function render() {
     link.target = '_blank'
     link.rel = 'noopener'
     link.textContent = s.house_awb
-    cell('').append(link)
+    cell('',s.approved_pod_key ? 'POD approved' : s.branded_status).prepend(link)
     cell(s.client_name)
     cell(s.origin_pin + ' → ' + s.dest_pin)
     cell(s.weight_kg + ' kg')
@@ -104,8 +192,10 @@ function render() {
     const podButton = document.createElement('button')
     podButton.textContent = 'Upload & Redact POD'
     podButton.onclick = () => openPod(s)
+    if (location.hash === '#proofs') actions.replaceChildren()
     actions.append(podButton)
   }
+  $('#empty').hidden = body.rows.length > 0
   $('#count').textContent = body.rows.length + ' shipments · ' + rows.filter(s => s.margin_alert).length + ' below 18% overall'
 }
 search.oninput = render
@@ -159,5 +249,6 @@ $('#book').onclick = e => run(e.currentTarget,async () => {
   notice.textContent = 'Booked ' + result.house_awb
   await refresh()
 })
+switchDesk()
 if (key) run($('#refresh'), refresh)
 else lock()

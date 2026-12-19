@@ -1,17 +1,69 @@
 <!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client Portal</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-  <main>
-    <small>WORKSPACES / 01</small>
-    <h1>Client Portal</h1>
-    <a href="/client/track">Track shipment</a>
-    <a href="/">All workspaces</a>
-  </main>
-</body>
-</html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client Portal · Eagle Ops</title>
+<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<script defer src="/client/portal.js"></script></head>
+<body class="client">
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops</a>
+<nav class="tabs" aria-label="Client portal">
+<a href="/client/#book">Book Shipment</a><a href="/client/#shipments">Shipments</a>
+<a href="/client/#pickup">Pickup</a><a href="/client/track">Track</a><a href="/client/#more">More</a>
+</nav><span class="pill">Client Portal</span></header>
+<main>
+<section id="book" hidden>
+<h1>Book Shipment</h1>
+<form class="split" id="booking">
+<div class="stack">
+<section class="panel card">
+<small>Step 1</small><h2>Route &amp; Weight</h2>
+<div class="fields">
+<label>Pickup pincode<input name="origin_pin" inputmode="numeric" required pattern="[0-9]{6}" placeholder="6 digits"></label>
+<label>Delivery pincode<input name="dest_pin" inputmode="numeric" required pattern="[0-9]{6}" placeholder="6 digits"></label>
+<label>Actual weight (kg)<input type="number" required name="weight_kg" step="0.001" min="0.001" placeholder="0.00"></label>
+<label>Agreed price (₹)<input name="selling_price" required type="number" min="0.01" step="0.01" placeholder="0.00"></label>
+</div></section>
+<section class="panel card"><small>Step 2</small><h2>Sender &amp; Receiver</h2>
+<label>Client ID<input name="client_id" required type="number" min="1" placeholder="Your Eagle Ops client ID"></label>
+<div class="fields"><label>Sender<input name="sender" placeholder="Name or warehouse"></label>
+<label>Receiver<input name="receiver" placeholder="Name or business"></label></div>
+<p class="muted">Names are for the printable label only. They stay on this device.</p></section>
+</div>
+<aside class="panel card">
+<h2>Label &amp; Summary</h2>
+<img src="/parcel.svg" alt="" width="220">
+<div id="summary"></div>
+<p class="muted">Confirm the agreed price before booking. Payment is handled separately.</p>
+<button class="primary wide">Book Shipment →</button>
+<div role="status"></div>
+</aside></form></section>
+<section id="shipments" hidden>
+<h1>My Shipments &amp; Billing</h1>
+<div id="totals" class="metrics"></div>
+<section class="card panel"><h2>Recent Shipments</h2>
+<p class="muted">Bookings from this browser tab. Open a House AWB for live tracking.</p>
+<div id="history"></div></section>
+<section class="card panel"><h2>GST Tax Invoices</h2><p class="muted">Contact your billing team for issued invoices.</p></section>
+</section>
+<section id="pickup" hidden>
+<small>Dispatch schedule</small><h1>Pickup Requests</h1>
+<div class="split"><form id="request" class="card panel"><h2>Request Pickup</h2>
+<label>Pickup location<input name="location" required placeholder="Warehouse and address"></label>
+<label>Pickup date<input type="date" name="date" required></label>
+<label>Pickup slot<select name="slot"><option>10 AM – 1 PM</option><option>2 – 5 PM</option><option>5 – 8 PM</option></select></label>
+<label>House AWBs<input required name="awbs" placeholder="Separate IDs with commas"></label>
+<p class="muted">Save a draft in this tab and share it with dispatch to confirm a slot.</p>
+<button class="primary wide">Save pickup draft</button></form>
+<section class="card panel"><h2>Pickup drafts</h2><div id="drafts"></div></section></div></section>
+<section id="more" hidden>
+<small>Account &amp; Workspace</small><h1>More</h1>
+<form id="settings" class="panel card"><h2>Saved Warehouse</h2>
+<label>Default pickup location<input name="location" placeholder="Warehouse and address"></label>
+<label>Pickup pincode<input name="origin_pin" pattern="[0-9]{6}" inputmode="numeric"></label>
+<h2>Preferences</h2><label><input type="checkbox" name="print"> Print label after booking</label>
+<p class="muted">Preferences and bookings stay in this tab until you close it.</p>
+<button class="primary">Save preferences</button> <button type="button" id="clear">Clear tab data</button>
+<p role="status"></p></form></section>
+</main>
+<section id="label" hidden><h2>Eagle Ops</h2><h1></h1><p></p></section>
+</body></html>

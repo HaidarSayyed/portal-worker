@@ -1,7 +1,9 @@
 # Portal Worker
 
 Use Node.js 24 and run `npm ci`, then `npm run dev`. Wrangler emulates D1 locally.
-Visit /, /client/ and /ops/ on the printed local URL. These are static starter pages.
+Visit /client/ for booking, /client/track for public tracking, and /ops/dispatch for the Control Tower.
+Client booking history, preferences and pickup drafts use tab storage. Pickup drafts must be shared with dispatch separately. The billing view shows booked amounts, without generating GST invoices.
+Ops profitability uses mapped costs only for margin. The POD queue filters shipments without approved proof.
 GET /api/health returns {"ok":true} and checks liveness only.
 
 Run `npm run check` for TypeScript and a Wrangler deployment dry run.

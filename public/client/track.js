@@ -23,6 +23,7 @@ form.onsubmit = async event => {
     $('#route').textContent = s.origin_pin + ' → ' + s.dest_pin
     $('#weight').textContent = s.weight_kg + ' kg'
     const list = $('ol')
+    document.getElementById("steps").textContent = events.length + " milestones"
     list.replaceChildren()
     for (const {branded_event,city,event_time} of events) {
       const item = document.createElement('li')
