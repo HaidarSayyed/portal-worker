@@ -1,0 +1,12 @@
+name = "portal-worker"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[assets]
+directory = "./public"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "eagle-ops-db"
+database_id = "fadb22e2-4fc8-4dd2-8301-121eb8241fe0"

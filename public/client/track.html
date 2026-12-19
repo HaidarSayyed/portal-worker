@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track shipment · Eagle Ops</title>
+<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<script defer src="/client/track.js"></script></head>
+<body>
+<header><div class="brand"><img src="/eagle.svg" alt="">Eagle Ops</div><span class="pill">Shipment tracking</span></header>
+<main class="track">
+<h1>Track your shipment</h1>
+<form class="card row search">
+<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+<input id="awb" aria-label="Track shipment ID" placeholder="Track shipment ID" required maxlength="60" autocomplete="off">
+<button type="button" id="mic" aria-label="Speak shipment ID" title="Speak shipment ID"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
+<button class="primary">Track</button></form>
+<p role="status"></p>
+<section class="card" id="intro"><img src="/parcel.svg" alt=""><h2>Where’s your parcel?</h2>
+<p class="muted">Enter the House AWB from your booking confirmation to see the latest updates.</p>
+<button id="example" hidden>Track sample DEMO001 →</button></section>
+<div id="result" hidden>
+<dl class="card summary">
+<div><dt>House AWB</dt><dd id="number"></dd></div>
+<div><dt>Branded status</dt><dd><span class="pill" id="milestone"></span></dd></div>
+<div><dt>Route</dt><dd id="route"></dd></div>
+<div><dt>Weight</dt><dd id="weight"></dd></div></dl>
+<div class="details">
+<section class="card"><h2>Shipment timeline</h2><ol></ol></section>
+<section class="card"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 15l2 2 5-5"/></svg>Proof of delivery</h2><div id="proof" aria-live="polite"></div></section>
+</div></div></main></body></html>
