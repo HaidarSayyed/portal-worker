@@ -106,6 +106,14 @@
    --ui:var(--eagle-ui);--code:var(--eagle-code);
    --canvas:var(--eagle-canvas);--ink:var(--eagle-ink);--muted:var(--eagle-muted)
  }
+ .tower{font-size:15px}
+ .tower .utility{background:var(--eagle-canvas);color:var(--eagle-ink)}
+ .tower .utility h1{
+   font:550 18px/1.2 var(--eagle-ui);letter-spacing:-.025em
+ }
+ .tower:not(.ledger) main>.row>h2{
+   font:550 20px/1.18 var(--eagle-ui);letter-spacing:-.025em
+ }
  .tower:not(.ledger) #access{font-size:15px}
  .tower:not(.ledger) #access h2{font:550 25px/1.18 var(--eagle-ui)}
  .tower:not(.ledger) #access input{
