@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
-    "check": "tsc --noEmit && wrangler deploy --dry-run",
+    "sync:ui": "node scripts/shared-ui.mjs --sync",
+    "check": "node scripts/shared-ui.mjs && tsc --noEmit && wrangler deploy --dry-run",
     "deploy": "wrangler deploy"
   },
   "dependencies": {"hono": "^4.11.0"},
