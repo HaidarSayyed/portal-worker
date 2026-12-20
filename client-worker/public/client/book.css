@@ -79,7 +79,14 @@
   }
   body.quick>:not(main),.quick main>:not(.split),.quick .split>:not(#review),
   #review>:not(.thermal-label),body:not(.booked) .thermal-label{display:none!important}
-  .thermal-label{margin:0;width:4in;height:6in;break-inside:avoid}
+  .thermal-label{
+    margin:0;width:4in;height:6in;max-height:6in;
+    break-inside:avoid;page-break-inside:avoid;break-before:auto;break-after:auto;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto auto
+  }
+  #pin{font-size:36px;white-space:nowrap;overflow-wrap:normal;word-break:normal}
+  .recipient{min-height:0}
+  #destination{white-space:normal}
   .recipient{font-size:14px;line-height:1.15}
   #recipient{font-size:18px}
   .metadata{font-size:12px}
