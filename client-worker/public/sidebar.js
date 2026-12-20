@@ -1,7 +1,6 @@
 // Keep a single set of navigation links and account controls at all widths.
 ;(() => {
   const rail = document.querySelector('aside[data-sidebar]')
-  const utility = document.querySelector('.utility')
   const mobile = matchMedia('(max-width: 899.98px)')
   const drawer = document.createElement('dialog')
   drawer.className = 'navDrawer'
@@ -24,14 +23,14 @@
   const menu = button('Open navigation','M3 5h18M3 12h18M3 19h18')
   const close = button('Close navigation','M6 6l12 12M6 18 18 6')
   for (const el of [toggle,menu]) el.setAttribute('aria-controls',rail.id)
-  utility.prepend(toggle)
+  rail.prepend(toggle)
   drawer.append(close)
   document.body.append(drawer)
 
   const top = document.createElement('div')
   top.className = 'mobileHead'
   top.append(menu,rail.querySelector('a').cloneNode(true))
-  utility.before(top)
+  rail.after(top)
   const tabs = document.createElement('nav')
   tabs.className = 'mobileTabs'
   tabs.setAttribute('aria-label','Shortcuts')
@@ -49,8 +48,9 @@
   function layout() {
     if (drawer.open) drawer.close()
     if (mobile.matches) drawer.append(rail)
-    else top.before(rail)
+    else if (rail.parentElement !== document.body) top.before(rail)
     document.body.classList.toggle('sidebarHidden',!mobile.matches && collapsed)
+    toggle.querySelector('path').setAttribute('d',collapsed?'M3 6h18M3 12h18M3 18h18':'M4 5h16M4 19h16M20 12H4m5-4-5 4 5 4')
     toggle.setAttribute('aria-expanded',String(!collapsed))
     toggle.title = collapsed ? 'Expand sidebar' : 'Compact sidebar'
     toggle.setAttribute('aria-label',toggle.title)
@@ -60,7 +60,12 @@
     layout()
     sessionStorage.setItem('sidebarCollapsed',collapsed?'1':'0')
   }
-  menu.onclick = () => drawer.showModal()
+  menu.setAttribute('aria-expanded','false')
+  menu.onclick = () => {
+    drawer.showModal()
+    menu.setAttribute('aria-expanded','true')
+  }
+  drawer.onclose = () => menu.setAttribute('aria-expanded','false')
   close.onclick = () => drawer.close()
   drawer.addEventListener('click',event=>{
     if (event.target === drawer || event.target.closest('a,button')) drawer.close()

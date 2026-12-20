@@ -156,7 +156,8 @@ if (requested && new URLSearchParams(location.search).has('sample')) {
 else {
   fields.origin_pin.value = read('settings',{}).origin_pin || ''
   const params = new URLSearchParams(location.search)
-  const payment = params.get('payment')
+  const modes = new Map([['credit','Monthly Credit'],['prepaid','Prepaid'],['cod','COD']])
+  const payment = modes.get(params.get('mode')) ?? params.get('payment')
   if (['Monthly Credit','Prepaid','COD'].includes(payment)) fields.payment.value = payment
   for (const key of [...dimensions,'weight_kg']) {
     const value = Number(params.get(key))

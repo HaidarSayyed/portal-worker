@@ -15,25 +15,28 @@
 .launch strong{font-size:23px;font-weight:650;letter-spacing:-.03em}
 .launch small{display:block;margin:4px 0 16px}
 .launch a{display:inline-block;margin:8px 0 0 8px}
-@media(max-width:1150px){
- .homeGrid{grid-template-columns:1fr}
- .launch{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:899.98px){
- .launch{grid-template-columns:1fr}
- .homeTitle{padding:14px;flex-wrap:wrap}
-}
-@media(min-width:900px){
- @container(max-width:735px){
-  .recent td:last-child{white-space:normal}
-  .recent td:last-child a{display:block}
-  .recent th{white-space:normal}
-  .recent table{table-layout:fixed}
-  .recent td{overflow-wrap:anywhere;white-space:normal}
+@media screen and (min-width:900px){
+ .workspace main{container:home / inline-size}
+ .homeGrid .recent :is(th,td){padding-block:10px}
+ .homeGrid .recent :is(th,td):last-child{white-space:nowrap;text-align:right;padding-right:16px}
+ .recent td:last-child a{margin-right:6px}
+ .recent td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+ .recent td small{margin-top:0}
+ .launch .card{padding:16px 18px}
+ @container home (max-width:1000px){
+  .homeGrid{grid-template-columns:minmax(0,1fr)}
+  .launch{grid-template-columns:repeat(2,minmax(0,1fr))}
+ }
+ @container (max-width:680px){
+  .homeGrid .recent :is(th,td){padding-inline:5px;font-size:12px}
+  .homeGrid .recent th{font-size:10px;white-space:normal}
   .recent .tag{white-space:normal}
+  .recent td:nth-child(3){white-space:normal}
  }
 }
 @media(max-width:899.98px){
+ .homeGrid,.launch{grid-template-columns:1fr}
+ .homeTitle{padding:14px;flex-wrap:wrap}
  .homeGrid .recent td:nth-child(n){padding:3px 0}
  .recent td:before{display:none}
  .recent tr{display:grid;grid-template-columns:1fr 1fr;gap:4px}
@@ -43,8 +46,13 @@
 }
 
 /* Client command home */
-.utility{height:68px;background:#fff;gap:16px}
-.utilityLogo{width:94px;height:auto;margin-right:14px}
+@media screen and (min-width:900px){
+ .workspace{--inset:clamp(16px,2vw,32px)}
+ .workspace main{max-width:none;padding:20px var(--inset);gap:14px}
+ .utility{padding-inline:var(--inset)}
+}
+.utility{height:62px;background:#fff;gap:16px}
+.utilityLogo{width:clamp(76px,10vh,92px);height:auto;margin-right:14px}
 .utility .quickTrack{flex:1;max-width:420px;background:#f6f6f4;border-radius:30px;min-width:0;margin-right:auto}
 .utility .quickTrack input{width:0;min-width:0}
 .utility .quickTrack button{background:#191918;color:white;height:30px;border-radius:20px;padding:4px 16px}
@@ -58,33 +66,46 @@
 .profile b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eaeae6}
 .profile div{position:absolute;right:0;top:calc(100% + 10px);background:white;border:var(--line);border-radius:12px;padding:14px;width:195px;box-shadow:0 8px 24px #1111}
 .profile :is(strong,a){display:block;padding:6px;font-size:13px}
-.overviewTitle,.serviceTitle,.chips,.caption,.metric span,.metric small{display:flex;align-items:center;gap:10px}
-.overviewTitle,.serviceTitle,.metric span,.metric small{justify-content:space-between}
+.overviewTitle,.serviceTitle,.chips{display:flex;align-items:center;gap:10px}
+.overviewTitle,.serviceTitle{justify-content:space-between}
 .overviewTitle small{font-weight:500;text-align:right}
-.metrics .metric{display:grid;gap:9px;padding:16px 18px;text-align:left;border-radius:12px;min-width:0}
+.metrics .metric{
+ display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;
+ width:100%;min-width:0;padding:20px;text-align:left;gap:0
+}
+.metrics .metric :is(span,small){
+ display:flex;justify-content:space-between;align-items:center;width:100%;gap:6px
+}
 .metrics .metric span{font-size:13px;font-weight:550;color:#494944}
 .metrics .metric svg{height:18px;width:18px}
-.metrics .metric small{margin:0;border-top:var(--line);padding-top:8px;font-size:11px;font-weight:500}
-.metrics .metric i{font-style:normal;font-size:14px}
+.metrics .metric strong{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums;margin:12px 0 16px}
+.metrics .metric small{margin:0;border-top:1px solid #eaeae6;padding-top:12px;font-size:12px;font-weight:500}
+.metrics .metric small svg{width:15px;height:15px}
 .metrics .metric:last-child{background:#222220;color:white;border-color:#222220}
-.metrics .metric:last-child :is(span,small){color:#f4f4ef;border-color:#ffffff30}
+.metrics .metric:last-child :is(span,small){color:#f4f4ef;border-color:rgba(255,255,255,.14)}
 .metrics .metric:hover{border-color:#888;background:#f2f2ed}
 .metrics .metric:last-child:hover{background:#343431}
-.serviceTitle{margin-top:12px;flex-wrap:wrap}
+.serviceTitle{margin-top:6px;flex-wrap:wrap}
 .serviceTitle h2{font-size:19px}
 .chips{color:var(--muted);font-size:12px;gap:7px;flex-wrap:wrap}
 .chips a{border:var(--line);border-radius:16px;background:white;padding:5px 9px;font:500 11px var(--code);text-decoration:none}
 .chips a:hover{color:#111;border-color:#777}
-.serviceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-bottom:12px}
-.serviceGrid .serviceTile{display:grid;grid-template-columns:minmax(0,1fr);padding:16px 16px 0;gap:0;text-decoration:none;background:#fff;transition:border-color .16s,box-shadow .16s}
-.serviceTile .drawing{display:grid;place-items:center;height:clamp(100px,9vw,134px);border-radius:8px;background:radial-gradient(#dcdcd6 .7px,transparent .9px) center/12px 12px,#f6f6f3}
-.drawing svg{width:94px;height:auto;stroke:#191918;fill:none;stroke-width:1.65;filter:drop-shadow(0 4px 2px #1111);transition:transform .18s}
-.caption{justify-content:center;color:#161615;min-height:53px;font:600 14px var(--ui);letter-spacing:-.015em}
-.caption svg{width:15px;height:15px;stroke-width:2}
-.serviceGrid .serviceTile:is(:hover,:focus-visible){border-color:#a2a29b;box-shadow:0 3px 12px #1111}
-@media(prefers-reduced-motion:no-preference){
- .serviceTile:hover .drawing svg{transform:translateY(-3px)}
+.serviceGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.serviceGrid .serviceTile{
+ display:flex;align-items:center;justify-content:flex-start;gap:14px;min-width:0;
+ min-height:80px;padding:16px 18px;text-decoration:none;text-align:left;background:#fff
 }
+.serviceTile .drawing{
+ display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:10px;background:#f4f4f2
+}
+.drawing svg{width:32px;height:28px;stroke:#191918;fill:none;stroke-width:2.5}
+.caption{min-width:0;color:#161615;font:600 14px/1.35 var(--ui);letter-spacing:-.015em}
+.caption small{
+ display:block;margin-top:3px;font:400 12px/1.4 var(--ui);letter-spacing:normal;
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
+.serviceTile .chevron{margin-left:auto;width:16px;height:16px;color:#73736d}
+.serviceGrid .serviceTile:is(:hover,:focus-visible){border-color:#a2a29b;background:#fcfcfa}
 #sheet .shipmentLink{display:flex;width:100%;padding:14px 0;border-radius:0;background:white;border-bottom:var(--line);justify-content:space-between}
 #sheet .shipmentLink code{font-size:13px}
 #sheet .shipmentLink:hover{background:#f6f6f4}
@@ -93,30 +114,52 @@
  .utilityLogo{margin-right:0}
  .profile summary{padding:3px}
  .profile summary span{display:none}
- .serviceGrid{gap:14px}
- .metrics .metric{padding:14px}
+ .serviceGrid .serviceTile{gap:10px;padding-inline:12px}
+ .caption{font-size:13px}
+ .caption small{font-size:11px}
 }
 @media(max-width:899.98px){
  .utility{height:56px}
- .utility .navToggle,.utilityLogo,.utility .monthLink{display:none}
+ .utilityLogo,.utility .monthLink{display:none}
  .utility .quickTrack{max-width:none;width:auto}
  .utility .quickTrack input{font-size:16px}
- .serviceGrid .serviceTile{padding:10px 10px 0}
- .caption{font-size:13px;gap:5px}
+ .serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .serviceGrid .serviceTile:last-child{grid-column:1/-1}
  .overviewTitle h1{font-size:21px}
 }
 @media(max-width:670px){
- .serviceGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .serviceGrid .serviceTile:last-child{grid-column:1/-1}
+ .serviceGrid{grid-template-columns:minmax(0,1fr);gap:10px}
  .metrics{gap:10px}
- .metrics .metric{padding:12px;gap:6px}
  .metrics .metric span{font-size:12px;gap:2px}
  .metrics .metric small{font-size:10px}
- .serviceTile .drawing{height:90px}
- .drawing svg{width:76px}
- .caption{min-height:46px;font-size:12px;text-align:center}
  .chips{font-size:11px;gap:4px}
  .chips a{font-size:10px;padding:4px 6px}
  .overviewTitle small{max-width:38%}
  .utility .primary{display:none}
+}
+
+@media screen and (min-width:900px){
+ body:not(.sidebarHidden) .utilityLogo{display:none}
+}
+
+/* Size the cards against the workspace remaining beside either sidebar. */
+@media screen and (min-width:900px){
+ .metrics{gap:12px}
+ .metrics .metric span{flex:1}
+ .metrics .metric strong{flex:none}
+ @container home (max-width:860px){
+  .metrics .metric span{min-height:36px}
+  .serviceGrid .serviceTile{padding-inline:12px;gap:9px}
+  .caption{font-size:13px}
+  .caption small{font-size:11px}
+ }
+ @container home (max-width:720px){
+  .metrics{gap:8px}
+  .metrics .metric :is(span,small){font-size:11px;gap:3px}
+  .serviceGrid .serviceTile{position:relative;gap:8px;padding:12px 10px}
+  .serviceTile .chevron{position:absolute;right:8px;top:12px;width:12px;height:12px}
+  .caption{font-size:12px}
+  .caption small{font-size:10px}
+  .serviceTile .caption{padding-right:6px}
+ }
 }

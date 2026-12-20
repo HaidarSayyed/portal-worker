@@ -12,6 +12,7 @@ const today = Date.now()
 const stages = ['Booked','Picked Up','In Transit','Out for Delivery','Delivered']
 const filters = ['All','Booked','In Transit','Out for Delivery','Delivered','Exception']
 const icons = {
+ arrow:'M5 19 19 5M6 5h13v13',
  copy:'M9 9h12v12H9zM15 6V3H3v12h3', search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0m-2 6 6 6',
  truck:'M2 17V5h13v12H9m6-9h4l3 5v4h-1M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  check:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l4 4 6-8',
@@ -85,15 +86,15 @@ function home(){
   ['Proof of delivery',rows.filter(r=>r.state==='Delivered'),'file']
  ]
  const services=[
-  ['credit','Credit Booking','book.html?payment=Monthly+Credit'],
-  ['cash','Prepaid Booking','book.html?payment=Prepaid'],
-  ['box','COD Booking','book.html?payment=COD'],
-  ['orders','My Orders','orders.html'],
-  ['track','Track Shipment','track.html'],
-  ['proof','Proof of Delivery',null],
-  ['rate','Rate Calculator','dashboard.html#rates'],
-  ['bill','Billing & GST','billing.html'],
-  ['report','Shipment Dashboard','dashboard.html']
+  ['credit','Credit Booking','Bill monthly','book.html?mode=credit'],
+  ['cash','Prepaid Booking','Pay upfront','book.html?mode=prepaid'],
+  ['box','COD Booking','Collect on delivery','book.html?mode=cod'],
+  ['orders','My Orders','View shipment history','orders.html'],
+  ['track','Track Shipment','Search by House AWB','track.html'],
+  ['proof','Proof of Delivery','View delivery receipts',null],
+  ['rate','Rate Calculator','Estimate shipping cost','dashboard.html#rates'],
+  ['bill','Billing & GST','View monthly invoices','billing.html'],
+  ['report','Shipment Dashboard','Review delivery alerts','dashboard.html']
  ]
  const toolbar=$('.utility')
  toolbar.querySelector('strong').replaceWith(Object.assign(document.createElement('img'),{
@@ -116,18 +117,19 @@ function home(){
   <div class="overviewTitle"><h1>Shipment overview</h1><small>${escape(source.textContent)}</small></div>
   <div class="metrics">
    ${groups.slice(0,4).map(([label,list,symbol],index)=>`
-    <button class="metric card" data-group="${index}">
+    <button class="metric card" data-group="${index}" ${index===2&&!demo?'title="Last 30 days by booking date"':index===3?'title="Pending POD or exception"':''}>
      <span>${label}${icon(symbol)}</span><strong>${list.length}</strong>
-     <small>${index===3?'Pending POD or exception':index===2&&!demo?'By booking date':'View shipments'} <i>↗</i></small>
+     <small>View shipments ${icon('arrow')}</small>
     </button>`).join('')}
   </div>
   <div class="serviceTitle"><h2>Quick actions</h2><div class="chips">Recent ${recent.slice(0,3).map(r=>`<a href="${tracking(r)}">${escape(r.house_awb)}</a>`).join('')}</div></div>
   <nav class="serviceGrid" aria-label="Shipment services">
-   ${services.map(([id,title,url])=>{
+   ${services.map(([id,title,subtitle,url])=>{
      const tag=url?'a':'button'
      return `<${tag} class="card serviceTile" ${url?'href="'+url+'"':'data-group="4"'}>
       <span class="drawing"><svg aria-hidden="true" viewBox="0 0 96 80"><use href="/client/assets/services.svg#${id}"/></svg></span>
-      <span class="caption">${title}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></span>
+      <span class="caption">${title}<small>${subtitle}</small></span>
+      <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
      </${tag}>`
    }).join('')}
   </nav>

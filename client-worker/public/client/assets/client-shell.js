@@ -16,14 +16,21 @@
     <span class="badge">CLIENT PORTAL</span>
     <nav aria-label="Client navigation">${pages.map(([slug,title,short,path]) =>
       `<a ${['dashboard','billing'].includes(slug)?'data-menu-only':''} href="${slug==='home'?'/':'/client/'+slug+'.html'}" ${current===slug?'aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg><span>${title}</span><b>${short}</b></a>`).join('')}</nav>
-    <footer><div id="keyState"></div><strong id="company"></strong><div><small>Client ID 1</small><a href="/client/login.html">Sign Out</a></div></footer>`
+    <footer><div id="keyState"></div><strong id="company"></strong><div><small>Client ID 1</small><a href="/client/login.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Sign Out</span></a></div></footer>`
   document.body.prepend(rail)
   const title = pages.find(([id])=>id===current)?.[1] || 'Client access'
   rail.insertAdjacentHTML('afterend',`<div class="utility"><strong>${title}</strong><small>Client portal</small>
     <a class="button primary" href="/client/book.html">+ New Shipment</a></div>`)
   const account = () => {
     const state = rail.querySelector('#keyState')
-    rail.querySelector('footer a').textContent = sessionStorage.clientKey ? 'Sign Out' : 'Sign In'
+    const link = rail.querySelector('footer a')
+    const action = sessionStorage.clientKey ? 'Sign Out' : 'Sign In'
+    link.querySelector('span').textContent = action
+    link.title = action
+    link.setAttribute('aria-label',action)
+    link.querySelector('svg').innerHTML = sessionStorage.clientKey
+      ? '<path d="M10 4H4v16h6m0-8h11m-5-5 5 5-5 5"/>'
+      : '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>'
     state.textContent = sessionStorage.clientKey ? 'Billing Key · Active' : 'Billing Key · Locked'
     state.classList.toggle('active', Boolean(sessionStorage.clientKey))
     rail.querySelector('strong').textContent = sessionStorage.getItem('company') || (sessionStorage.clientKey ? 'Client account' : 'Aster Studio · Demo')

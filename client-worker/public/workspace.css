@@ -72,27 +72,39 @@
  [data-sidebar] nav :is(a,button):hover,.navToggle:hover{background:#ebebe8;color:#111}
  [data-sidebar] nav a[aria-current]{background:#e6e6e1;box-shadow:inset 3px 0 #111;color:#111;font-weight:600}
  [data-sidebar] footer{margin-top:auto;overflow-wrap:anywhere}
+ [data-sidebar] footer a svg{display:none}
  [data-sidebar] footer div{display:flex;align-items:center;justify-content:space-between;margin-top:9px}
  .shell[data-sidebar] nav{flex:1 0 auto;padding-bottom:0}
  [data-sidebar] .session{margin-top:auto}
  [data-sidebar] kbd{margin-left:auto;border:var(--line);padding:3px 5px;border-radius:4px;background:white;font:11px var(--ui)}
- .navToggle,.utility .navToggle{display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;width:34px;height:34px;color:#494944;background:transparent}
+ .navToggle{display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;width:34px;height:34px;color:#494944;background:transparent}
  .navToggle svg{width:19px;height:19px}
 }
 @media screen and (min-width:900px){
  body{padding-left:var(--sidebar)}
  body>[data-sidebar]{position:fixed;inset:0 auto 0 0;width:var(--sidebar);border-right:1px solid #e6e6e2;z-index:8}
- body.sidebarHidden{padding-left:0}
- .sidebarHidden>[data-sidebar]{display:none}
+ body>[data-sidebar]{padding:0 14px 16px}
+ body>[data-sidebar]>.navToggle{
+   position:sticky;top:0;z-index:1;width:46px;height:46px;margin:8px 0 0 1px;
+   background:#f4f4f2;color:#222;border-radius:12px
+ }
+ body>[data-sidebar]>.navToggle:hover{background:#e6e6e1}
+ body>[data-sidebar]>.navToggle svg{width:22px;height:22px}
+ body>[data-sidebar] .brand{width:104px;height:46px;margin:-46px 0 0 62px}
+ body>[data-sidebar] .badge{margin:3px 0 0 62px;line-height:13px}
+ body>[data-sidebar] nav{padding:14px 0 24px;gap:6px}
+ body>[data-sidebar] nav a{height:44px;padding-inline:14px;gap:16px}
+ body>[data-sidebar] nav svg{width:20px;height:20px}
+ body>[data-sidebar] footer{margin-top:auto}
 }
 @media screen and (max-width:899.98px){
- body>[data-sidebar],.utility .navToggle{display:none}
+ body>[data-sidebar],[data-sidebar]>.navToggle{display:none}
  .mobileHead{position:sticky;top:0;z-index:8;display:flex;align-items:center;gap:14px;height:56px;padding:0 12px;background:white;border-bottom:var(--line)}
  .mobileHead>a{display:block;width:100px}
  .mobileHead .navToggle{width:40px;height:40px}
  dialog.navDrawer{position:fixed;inset:0 auto 0 0;margin:0;padding:0;border:none;border-radius:0;width:min(310px,90vw);height:100dvh;max-height:100dvh}
  .navDrawer [data-sidebar]{height:100%;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
- .navDrawer .navToggle{position:absolute;right:12px;top:16px}
+ .navDrawer>.navToggle{position:absolute;right:12px;top:16px}
  .navDrawer nav :is(a,button){height:44px}
  .mobileTabs{position:fixed;inset:auto 0 0;z-index:8;display:flex;gap:4px;padding:4px 8px calc(4px + env(safe-area-inset-bottom));background:white;border-top:var(--line)}
  .mobileTabs :is(a,button){display:flex;flex:1;align-items:center;justify-content:center;flex-direction:column;gap:3px;height:48px;padding:0;font:550 11px var(--ui);color:#54544f;text-decoration:none;background:white;border-radius:8px}
@@ -101,13 +113,19 @@
 }
 @media print{[data-sidebar],.mobileHead,.mobileTabs,.navDrawer{display:none!important}}
 @media screen and (min-width:900px){
- body.sidebarHidden{--sidebar:76px;padding-left:var(--sidebar)}
- .sidebarHidden>[data-sidebar]{display:flex;background:#191918;border-right:0;padding:18px 10px}
- .sidebarHidden [data-sidebar] .brand{width:46px;height:46px;margin:0 auto;background:white url(/assets/favicon.svg) center/42px no-repeat;border-radius:14px}
- .sidebarHidden [data-sidebar] :is(.badge,.brand img,.brand svg,nav span,footer){display:none}
- .sidebarHidden [data-sidebar] nav{align-items:center;gap:10px;padding-top:26px}
- .sidebarHidden [data-sidebar] nav a{justify-content:center;color:#eaeae6;width:46px;height:46px;border-radius:12px}
- .sidebarHidden [data-sidebar] nav a:hover{background:#363635}
+ body.sidebarHidden{--sidebar:76px}
+ .sidebarHidden>[data-sidebar]{background:#191918;border-right:0;color:#eaeae6}
+ .sidebarHidden [data-sidebar]>.navToggle{background:#191918;color:white}
+ .sidebarHidden [data-sidebar] :is(.brand,.badge,nav span,footer strong,footer small,footer span,#keyState){display:none}
+ .sidebarHidden [data-sidebar] nav{padding-top:30px}
+ .sidebarHidden [data-sidebar] nav a,.sidebarHidden [data-sidebar] footer a{
+   display:flex;align-items:center;justify-content:center;color:#eaeae6;
+   width:48px;height:44px;padding:0;border-radius:11px
+ }
+ .sidebarHidden [data-sidebar] :is(a,.navToggle):hover{background:#363635}
  .sidebarHidden [data-sidebar] nav a[aria-current]{background:white;color:#111;box-shadow:none}
- .sidebarHidden [data-sidebar] nav svg{width:21px;height:21px}
+ .sidebarHidden [data-sidebar] footer{padding:8px 0 0;border-color:#ffffff24}
+ .sidebarHidden [data-sidebar] footer div{margin:0}
+ .sidebarHidden [data-sidebar] footer a svg{display:block;width:20px;height:20px}
+ .sidebarHidden [data-sidebar] :focus-visible{outline-color:white}
 }
