@@ -1,0 +1,33 @@
+/* Canonical source. Run npm run sync:ui after editing. */
+@media screen{
+  :root{
+    --eagle-canvas:#f1f1f1;
+    --eagle-surface:#fff;
+    --eagle-subtle:#f5f5f5;
+    --eagle-ink:#111;
+    --eagle-muted:#666;
+    --eagle-border:#e9e9e8;
+    --eagle-alert:#b91c1c;
+    --eagle-ui:Instrument,"Segoe UI",Arial,sans-serif;
+    --eagle-code:Spline,ui-monospace,monospace;
+    --eagle-card-radius:24px;
+    --eagle-card-shadow:0 2px 10px #11100003;
+    --eagle-space:16px;
+  }
+  .ui-card{
+    color:var(--eagle-ink);background:var(--eagle-surface);
+    border:0;border-radius:var(--eagle-card-radius);
+    box-shadow:var(--eagle-card-shadow)
+  }
+  .ui-badge{
+    display:inline-flex;background:var(--eagle-subtle);color:var(--eagle-muted);
+    border-radius:99px;padding:6px 12px;font:500 12px/1.4 var(--eagle-ui)
+  }
+  .ui-focus:focus-visible,.ui-card :focus-visible{
+    outline:2px solid var(--eagle-ink);outline-offset:3px
+  }
+  .ui-icon{
+    width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;
+    stroke-linecap:round;stroke-linejoin:round;flex:none
+  }
+}
