@@ -1,0 +1,90 @@
+.quick .stack{min-width:0}
+.quick fieldset{border:0;padding:0;margin:14px 0;min-width:0}
+.quick legend{font-size:14px;font-weight:600;margin-bottom:8px;padding:0}
+.quick textarea{display:block;resize:vertical;width:100%;border:var(--line);border-radius:12px;padding:13px;margin-top:6px;font:400 16px Instrument,Arial,sans-serif}
+.dimensions,.services,.segments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.weights{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--soft);padding:12px;border-radius:12px;font-size:14px}
+.services{grid-template-columns:1fr 1fr}
+.services label,.segments label{position:relative;cursor:pointer;margin:0;line-height:1.3}
+.services label{border:var(--line);border-radius:16px;padding:16px}
+.services label:has(:checked){box-shadow:inset 0 0 0 2px #111}
+.services strong{display:block;font:700 24px RedHat,sans-serif;margin-top:14px}
+.services input{accent-color:#111;width:16px;height:16px;margin:0 0 0 6px;float:right}
+.segments{background:var(--soft);padding:4px;border-radius:40px;gap:2px}
+.segments label{display:grid;place-items:center;text-align:center;border-radius:40px;padding:12px 4px}
+.segments input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;height:100%}
+.segments label:has(:checked){background:#111;color:white}
+.segments label:focus-within{outline:2px solid #777}
+#review{position:sticky;top:20px;min-width:0}
+.total strong{font:700 26px RedHat,sans-serif}
+#actions{display:grid;gap:10px;text-align:center;margin-top:16px}
+@media screen and (max-width:850px){#review{position:static}.services label{padding:11px}.segments label{font-size:13px}}
+@media screen{
+  .booked main{max-width:460px}
+  .booked .split{display:block}
+  .booked #review{position:static}
+}
+
+.thermal-label {
+  box-sizing:border-box;
+  margin:20px auto;
+  width:100%;
+  max-width:4in;
+  aspect-ratio:2 / 3;
+  border:2px solid #000;
+  display:grid;
+  grid-template-rows:auto auto auto 1fr auto auto;
+  color:#000;
+  background:#fff;
+  font:14px/1.17 Arial,sans-serif;
+  overflow-wrap:anywhere;
+  font-variant-numeric:tabular-nums;
+  -webkit-print-color-adjust:exact;
+  print-color-adjust:exact;
+}
+.thermal-label small{color:#000;font:bold 10px/1.3 Arial,sans-serif;letter-spacing:1px;margin:0 0 3px}
+.waybill-head,.routing,.code{border-bottom:2px solid #000}
+.waybill-head{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;gap:4px}
+.waybill-head strong{font:900 25px/1 Arial,sans-serif;letter-spacing:-1px}
+.waybill-head small{margin:3px 0 0;letter-spacing:2px}
+.service-stamp{background:#000;color:#fff;min-width:30%;padding:5px;text-align:center}
+.service-stamp b{display:block;font-size:16px;letter-spacing:.06em}
+.service-stamp #method{font-size:12px}
+.routing,.metadata{display:grid;grid-template-columns:1fr 1fr}
+.routing>div,.metadata>div{min-width:0;padding:8px 10px}
+.routing>div+div,.metadata>div+div{border-left:1px solid #000}
+.routing>div:last-child{display:grid;align-content:center;gap:6px}
+#pin{display:block;font:900 43px/.95 Arial,sans-serif;letter-spacing:-1px}
+#route{font:bold 15px monospace}
+.code{text-align:center;padding:9px 0 6px}
+#barcode{display:block;width:100%;height:72px;fill:#000;stroke:none}
+#house{display:block;margin-top:4px;font:bold 27px/1.1 monospace;letter-spacing:.06em}
+.recipient,.metadata{border-bottom:1.5px solid #000}
+.recipient{padding:10px;font-size:16px}
+#recipient,#phone{display:block}
+#recipient{font-size:20px;line-height:1.1}
+#destination{white-space:pre-line;margin:5px 0}
+.metadata{font-size:13px;line-height:1.3}
+#mass{display:block;font-size:17px}
+#billNumber{font-size:12px}
+.thermal-label footer{font:bold 11px/1.2 Arial,sans-serif;padding:6px 0;text-align:center;white-space:nowrap}
+@media screen and (max-width:460px),screen and (min-width:851px) and (max-width:1060px){
+  #pin{font-size:30px}
+  #route,.service-stamp b{font-size:12px}
+  .waybill-head strong{font-size:20px}
+  .waybill-head small{letter-spacing:1px}
+  .thermal-label footer{font-size:9px}
+}
+@page{size:4in 6in;margin:0}
+@media print{
+  html,body.quick,.quick main,.quick .split,#review{
+    display:block;width:4in;height:6in;min-height:0;max-width:none;margin:0;padding:0;
+    border:0;border-radius:0;position:static;background:#fff
+  }
+  body.quick>:not(main),.quick main>:not(.split),.quick .split>:not(#review),
+  #review>:not(.thermal-label),body:not(.booked) .thermal-label{display:none!important}
+  .thermal-label{margin:0;width:4in;height:6in;break-inside:avoid}
+  .recipient{font-size:14px;line-height:1.15}
+  #recipient{font-size:18px}
+  .metadata{font-size:12px}
+}

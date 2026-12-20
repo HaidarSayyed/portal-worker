@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dispatch desk · Eagle Ops</title>
+<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<script defer src="/ops/dispatch.js"></script><script src="/ops/shipments.js"></script></head>
+<body class="tower">
+<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops · Control Tower</a>
+<nav class="tabs" aria-label="Control tower"><a href="/ops/dispatch.html">Dispatch</a><a href="/ops/ledger.html">Ledger</a><a href="/ops/dispatch.html#proofs">POD Verification</a></nav><button id="lock">Lock desk</button></header>
+<main>
+
+<div class="row between"><h1>Vendor Dispatch &amp; AWB Mapping</h1><button class="primary" id="book">+ New Test Booking</button></div>
+<p role="status"></p>
+<div class="row between toolbar"><input type="search" placeholder="Search House AWB, Vendor AWB or client" aria-label="Search House AWB, Vendor AWB or client"><span class="muted" id="count"></span><button id="refresh">↻ Refresh</button></div>
+<div id="filters" class="row">
+<button data-filter="all">All</button><button data-filter="open">Unassigned</button><button data-filter="moving">In Transit</button>
+<button data-filter="alert">Margin Alert</button><button data-filter="pending">POD Pending</button>
+</div>
+<div class="card scroll"><h2 id="queue">Active Dispatch Queue</h2><table><thead><tr>
+<th>House AWB</th><th>Client</th><th>Route</th><th>Weight</th><th>Selling price</th><th>Vendor / AWB</th><th>Buying cost</th><th>Margin %</th><th>Actions</th>
+</tr></thead><tbody></tbody></table><p id="empty" hidden>No matching shipments.</p></div>
+</main>
+<dialog id="access" aria-labelledby="accessTitle"><form>
+<h2 id="accessTitle">Unlock dispatch desk</h2>
+<label>Ops API key<input required type="password" autocomplete="off" id="key" placeholder="Enter your key"></label>
+<small>Saved for this tab only.</small><p role="status"></p>
+<div class="row"><button class="primary">Unlock</button></div></form></dialog>
+<dialog id="edit" aria-labelledby="action"><form>
+<h2 id="action"></h2><p id="shipment" class="muted"></p>
+<section id="mapping">
+<label>Vendor name<input name="vendor_name" required list="names" maxlength="120"></label><datalist id="names"></datalist>
+<label>Vendor AWB<input name="vendor_awb" required maxlength="100"></label>
+<label>Buying cost (₹)<input name="buying_cost" required type="number" min="0" step="0.01"></label><output id="estimate"></output></section>
+<section id="update">
+<label>Raw event<input name="raw_event" required placeholder="Cargo Link Dest Hub In-Scan" maxlength="500"></label>
+<label>City<input name="city" required maxlength="80" placeholder="Delhi"></label><small>City appears on public tracking.</small></section>
+<p role="status"></p><div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save</button></div>
+</form></dialog><dialog id="pod" aria-labelledby="podTitle">
+<div class="row between"><h2 id="podTitle">Upload &amp; Redact POD</h2><button id="dismiss">Cancel</button></div>
+<p id="podId"></p>
+<p class="muted">Drag across only the receiver’s stamp and signature. Draw again to replace the selection. The original stays on this device.</p>
+<div class="sources">
+<label class="button">Take photo<input type="file" accept="image/*" capture="environment"></label>
+<label class="button">Choose image<input type="file" accept="image/*"></label>
+</div>
+<div class="canvases" hidden>
+<section><h3>Raw Vendor POD · drag to select</h3><canvas id="crop" aria-label="Select stamp and signature"></canvas></section>
+<section><h3>Client-Safe Branded POD <span class="pill">Live Preview</span></h3><canvas id="preview" width="1200" height="1000"></canvas></section>
+</div>
+<p role="status"></p>
+<footer><small>Review the preview before publishing. Approval marks the shipment delivered.</small>
+<button id="publish" class="primary" disabled>Approve &amp; Publish POD</button></footer>
+</dialog>
+<script defer src="/ops/pod.js"></script></body></html>

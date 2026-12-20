@@ -1,0 +1,51 @@
+.orders main{max-width:1160px}
+.orders .summary{margin:24px 0}
+.orders .summary dd{font:500 clamp(18px,2.6vw,30px) SourceCode,monospace}
+.orders .heading{padding:20px}
+.orders #filters{margin:0;gap:5px}
+.orders .toolbar input{max-width:360px}
+.orders td:first-child{font:500 14px Spline,monospace}
+.orders td:last-child{min-width:0}
+.orders td .pill{max-width:180px;white-space:normal;text-align:center}
+.orders td .button{font-size:13px;padding:8px 12px}
+.orders td .button+.button{margin-left:6px}
+#message button{margin-left:12px}
+#statement{width:min(720px,96%);max-height:92dvh;overflow:auto}
+#statement .controls{border-bottom:var(--line);padding-bottom:12px;margin:0 0 24px;justify-content:space-between}
+#statement .between{justify-content:space-between;margin-top:0}
+#statement label{margin:0}
+#month{font:inherit;background:white;border:var(--line);padding:9px;border-radius:12px}
+.buyer{display:grid;overflow-wrap:anywhere;margin:20px 0}
+#lines{margin:14px 0}
+.invoice-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;padding:10px 0;border-top:var(--line);break-inside:avoid}
+.invoice-row>*{overflow-wrap:anywhere}
+.invoice-row:first-child{font-weight:700;border-top:2px solid}
+.invoice-row span:last-child{text-align:right}
+.amounts{margin-left:auto;max-width:310px;break-inside:avoid}
+.amounts div{display:flex;justify-content:space-between;align-items:center;padding:6px 0}
+.amounts dd{margin:0;font-size:16px}
+.amounts div:last-child{border-top:2px solid;padding-top:12px}
+.amounts div:last-child dt{font-weight:bold;color:#111}
+#print{margin-top:18px}
+#paper{display:none}
+@media(max-width:760px){
+  .orders .toolbar input{max-width:none}
+  .orders td{align-items:center}
+  .orders td:last-child{justify-content:flex-end}
+  .orders td:first-child:before{font:14px Instrument,Arial,sans-serif}
+  #statement{padding:18px}
+  .invoice-row{font-size:13px}
+}
+@page{size:A4;margin:16mm}
+@media print{
+  body.orders{background:white;color:black;margin:0;padding:0;font:11pt/1.4 Arial,sans-serif}
+  body.orders>*:not(#paper){display:none!important}
+  #paper{display:block}
+  #paper .row{flex-wrap:nowrap}
+  #paper small,#paper dt{color:black}
+  #paper .invoice-row{border-color:#111}
+}
+.orders main>div:first-child .row{flex-wrap:wrap}
+@media print{
+  #paper .brand,#paper h2{white-space:nowrap;flex:none}
+}
