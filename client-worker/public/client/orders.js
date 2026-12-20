@@ -85,7 +85,7 @@ function invoice() {
     const div = add(lines,'div','','invoice-row')
     for (const value of values) add(div,'span',value)
   }
-  line('House AWB','Booking date','Amount')
+  line('Eagle Tracking No.','Booking date','Amount')
   for (const r of rows) line(r.house_awb,r.date,rupees(r.paise))
   $('#lines').replaceChildren(lines)
   const subtotal = sum(rows)
