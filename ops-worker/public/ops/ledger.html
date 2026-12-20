@@ -4,40 +4,44 @@
 <title>Margin Ledger · EAGLE — Speed Express Courier &amp; Cargo</title>
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ops/ledger.css"><script type="module" src="/ops/ledger.js"></script>
-<script src="/ops/shipments.js"></script></head><body class="tower ledger">
-<aside class="shell" aria-label="OPS CONTROL TOWER">
+<script src="/ops/shipments.js"></script><link rel="stylesheet" href="/workspace.css"><script defer src="/ops/controls.js"></script><script defer src="/sidebar.js"></script></head><body class="tower ledger">
+<aside data-sidebar class="shell" aria-label="OPS CONTROL TOWER">
   <div class="mast"><a href="/"><img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO"></a><span class="badge">OPS CONTROL TOWER</span><strong>Margin Ledger</strong></div>
   <nav aria-label="Main navigation">
     <a href="/ops/dispatch.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V5h11v12H8M14 9h4l4 5v3h-2M14 17h2M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M21 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg><span>Dispatch Desk</span><span class="short">Dispatch</span></a>
     <a href="/ops/ledger.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 16v-5M14 16V6M19 16V9"/></svg><span>Margin Ledger</span><span class="short">Ledger</span></a>
-    <button type="button" class="session" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Lock Session</span><span class="short">Lock</span></button>
+    <button type="button" class="session" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Lock Session</span><span class="short">Lock</span><kbd>Alt L</kbd></button>
   </nav>
 </aside>
+<div class="utility"><h1>Vendor Settlement Ledger</h1><small>Control tower</small>
+<button id="refresh">↻ Refresh</button><button class="primary" id="export" disabled>Export CSV</button></div>
 <main>
-<div class="row between"><h1>Vendor Settlement Ledger</h1><button id="refresh">↻ Refresh</button></div>
+
 <p id="notice" role="status"></p>
 <div id="report" hidden>
-<div class="card stats">
-<div>Gross Client Billing<strong id="gross"></strong><small id="volume"></small></div>
-<div>Total Vendor Payable<strong id="cost"></strong><small id="mapped"></small></div>
-<div>Net Margin<strong id="net"></strong><small id="percent"></small></div>
-<div>Margin Alerts<strong id="alerts"></strong><small id="exceptions"></small></div>
+<div class="stats">
+<div class="card">Gross Client Billing<strong id="gross"></strong><small id="volume"></small></div>
+<div class="card">Total Vendor Payable<strong id="cost"></strong><small id="mapped"></small></div>
+<div class="card">Net Margin<strong id="net"></strong><small id="percent"></small></div>
+<div class="card">Margin Alerts<strong id="alerts"></strong><small id="exceptions"></small></div>
 </div>
-<section class="card panel">
+<div class="analytics"><section class="card panel">
 <div class="row between"><h2>Volume &amp; Margin</h2>
 <div class="row" id="period" role="group" aria-label="Ledger filters">
-<button data-days="0" aria-pressed="true">All</button><button data-days="7" aria-pressed="false">7 days</button>
-<button data-days="14" aria-pressed="false">14 days</button><button id="only" aria-pressed="false">Alerts Only</button>
+<button data-days="0" aria-pressed="true">All</button><button data-days="7" aria-pressed="false">7D</button>
+<button data-days="14" aria-pressed="false">14D</button><button id="only" aria-pressed="false">Alerts Only</button>
 </div></div>
 <div class="legend row"><i></i> Net Margin <i class="hatch"></i> Vendor Cost</div>
-<div id="chart" aria-label="Daily cost and margin in rupees"></div>
+<div class="graph"><div id="ticks" aria-hidden="true"></div><div id="chart" aria-label="Daily cost and margin in rupees"></div></div><div id="tip" hidden></div>
 <small>Booking dates in IST · Amounts for mapped shipments only. Losses extend below zero.</small>
 </section>
-<section class="card scroll">
+<section class="card attention"><h2>Attention queue <span class="pill" id="queueCount"></span></h2><div id="attention"></div></section></div>
+<section class="card">
 <div class="row between heading"><h2>Reconciliation <span class="pill" id="count"></span></h2>
-<button class="primary" id="export">Export CSV</button></div>
-<table><thead><tr><th>House AWB</th><th>Client</th><th>Vendor &amp; Vendor AWB</th><th>Weight (kg)</th><th>Selling Price</th><th>Buying Cost</th><th>Net Profit</th><th>Status</th></tr></thead>
-<tbody></tbody></table><p id="empty" hidden>No shipments match these filters.</p>
+<div class="row"><input id="find" type="search" placeholder="Search AWB, client or vendor" aria-label="Search reconciliation">
+<select id="status" aria-label="Filter by status"><option value="">All statuses</option><option>Healthy</option><option>Unmapped</option><option value="Margin Alert">Low Margin</option></select></div></div>
+<div class="scroll"><table><thead><tr><th>House AWB</th><th>Client</th><th>Vendor &amp; Vendor AWB</th><th>Weight (kg)</th><th>Selling Price</th><th>Buying Cost</th><th>Net Profit</th><th>Status</th></tr></thead>
+<tbody></tbody></table></div><p id="empty" hidden>No shipments match these filters.</p>
 </section></div></main>
 <dialog class="gate" id="access" aria-labelledby="accessTitle"><form>
   <img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO">

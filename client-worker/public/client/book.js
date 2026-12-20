@@ -99,9 +99,10 @@ function booked(record) {
   preview(record)
   text('house',record.house_awb)
   barcode(record.house_awb)
-  find('track').href = '/client/track.html?awb=' + encodeURIComponent(record.house_awb)
+  find('track').href = '/client/track.html?awb=' + encodeURIComponent(record.house_awb) + (record.sample?'&sample=1':'')
   document.body.classList.add('booked')
   document.querySelector('h1').textContent = 'Shipment booked'
+  if(record.sample) document.querySelector('h1').textContent = 'Sample shipping label'
   form.hidden = true
   find('actions').hidden = false
   find('print').focus()
@@ -145,8 +146,21 @@ form.onsubmit = async event => {
 }
 const requested = new URLSearchParams(location.search).get('label')
 const saved = read('records',[]).find(r => r.quick && r.house_awb === requested)
-if (saved) booked(saved)
+if (requested && new URLSearchParams(location.search).has('sample')) {
+  import('./assets/sample.js').then(({samples})=>{
+    const row = samples().find(x=>x.house_awb===requested)
+    if (row) booked({...row,bookedAt:row.created_at})
+    else update()
+  })
+} else if (saved) booked(saved)
 else {
   fields.origin_pin.value = read('settings',{}).origin_pin || ''
+  const params = new URLSearchParams(location.search)
+  const payment = params.get('payment')
+  if (['Monthly Credit','Prepaid','COD'].includes(payment)) fields.payment.value = payment
+  for (const key of [...dimensions,'weight_kg']) {
+    const value = Number(params.get(key))
+    if (Number.isFinite(value) && value > 0) fields[key].value = value
+  }
   update()
 }

@@ -9,12 +9,23 @@ let key = sessionStorage.getItem('opsKey')
 let rows = []
 let selected
 let mapping
+let displayed = []
+let mapTarget = new URLSearchParams(location.search).get('map')
+$('#export').onclick = async () => {
+  const {csv,entry} = await import('./settlement.js')
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(new Blob([csv(displayed.map(entry))],{type:'text/csv;charset=utf-8'}))
+  link.download = 'EAGLE-Dispatch.csv'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
 
 function lock() {
   $('#pod').close()
   key = null
   sessionStorage.removeItem('opsKey')
-  rows = []
+  rows = displayed = []
+  $('#export').disabled = true
   $('tbody').replaceChildren()
   $('#names').replaceChildren()
   $('#count').textContent = notice.textContent = search.value = ''
@@ -100,10 +111,12 @@ function render() {
   const query = search.value.trim().toLowerCase()
   const body = $('tbody')
   body.replaceChildren()
+  displayed = []
   const labels = Array.from(document.querySelectorAll('th'), th => th.textContent)
   for (const s of rows) {
     if (!filters[filter](s)) continue
     if (![s.house_awb,s.client_name,s.vendor_awb].some(v => v?.toLowerCase().includes(query))) continue
+    displayed.push(s)
     const tr = body.insertRow()
     function cell(value, detail) {
       const td = tr.insertCell()
@@ -142,6 +155,7 @@ function render() {
     actions.append(podButton)
   }
   $('#empty').hidden = body.rows.length > 0
+  $('#export').disabled = !displayed.length
   $('#count').textContent = body.rows.length + ' shipments · ' + rows.filter(s => s.margin_alert).length + ' below 18% overall'
 }
 search.oninput = render
@@ -156,6 +170,13 @@ async function refresh() {
   access.close()
   $('#names').replaceChildren(...Array.from(new Set(rows.map(s => s.vendor_name).filter(Boolean)), n => new Option(n,n)))
   render()
+  if (mapTarget) {
+    const match = rows.find(row=>row.house_awb===mapTarget)
+    mapTarget = null
+    history.replaceState(null,'',location.pathname)
+    if (match) openEditor(match,true)
+    else notice.textContent = 'Shipment no longer available.'
+  }
 }
 
 async function run(button, task) {
@@ -170,7 +191,7 @@ async function run(button, task) {
 $('#access form').onsubmit = e => {
   e.preventDefault()
   key = $('#key').value.trim()
-  run(e.submitter, refresh)
+  run(e.submitter ?? e.target.querySelector('button.primary'), refresh)
 }
 $('#refresh').onclick = e => run(e.currentTarget,refresh)
 $('#cancel').onclick = () => edit.close()
@@ -180,7 +201,7 @@ $('#edit form').onsubmit = e => {
   const shipment = selected
   const map = mapping
   if (map) fields.buying_cost = Number(fields.buying_cost)
-  run(e.submitter,async () => {
+  run(e.submitter ?? e.target.querySelector('button.primary'),async () => {
     const result = await api(map ? 'ops/map-vendor' : 'ops/event', {shipment_id:shipment.id,...fields})
     edit.close()
     notice.textContent = shipment.house_awb + ' · ' + (map ? 'Vendor mapped' : result.branded_event)

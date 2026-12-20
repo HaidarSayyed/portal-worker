@@ -16,7 +16,14 @@ form.onsubmit = async event => {
   const path = '/api/public/track/' + encodeURIComponent(id)
   try {
     const signal = active.signal
-    let response = await fetch(path, {signal})
+    const sample = new URLSearchParams(location.search).has('sample')
+    const examples = sample ? await import('./assets/sample.js') : null
+    const row = new URLSearchParams(location.search).get('awb')===id && examples?.samples().find(r=>r.house_awb===id)
+    const responseData = row ? {shipment:row,events:[
+      ...(row.branded_status==='Booked'?[]:[{branded_event:row.branded_status,city:row.city,event_time:new Date(row.updated).toISOString()}]),
+      {branded_event:'Booked',city:'Mumbai',event_time:row.created_at}
+    ]} : null
+    let response = row ? Response.json(responseData) : await fetch(path, {signal})
     if (!response.ok) throw new Error(response.status === 404 ? 'Shipment not found. Check the House AWB.' : '')
     const {shipment:s, events} = await response.json()
     while (response.headers.get('X-Has-More') === '1') {
@@ -45,8 +52,8 @@ form.onsubmit = async event => {
     if (!events.length) list.textContent = 'No updates yet'
     const proof = document.createElement(s.approved_pod_key ? 'a' : 'span')
     if (s.approved_pod_key) {
-      proof.href = '/api/public/pod/' + encodeURIComponent(s.house_awb)
-      proof.download = 'EAGLE-POD-' + s.house_awb + '.jpg'
+      proof.href = row ? examples.sampleProof(row) : '/api/public/pod/' + encodeURIComponent(s.house_awb)
+      proof.download = 'EAGLE-POD-' + s.house_awb + (row?'.svg':'.jpg')
       proof.className = 'button primary'
       proof.textContent = 'Download Branded POD'
     } else {
@@ -61,9 +68,9 @@ form.onsubmit = async event => {
       image.onerror = () => { image.alt = 'Preview unavailable' }
       $('#proof').prepend(image)
     }
-    message.textContent = ''
+    message.textContent = row ? 'Sample shipment' : ''
     $('#result').hidden = false
-    history.replaceState(null,'','?awb=' + encodeURIComponent(id))
+    history.replaceState(null,'','?awb=' + encodeURIComponent(id)+(row?'&sample=1':''))
   } catch (error) {
     if (error.name !== 'AbortError') message.textContent = error.message.startsWith('Shipment not') ? error.message : 'Tracking unavailable. Try again.'
   }

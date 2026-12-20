@@ -5,17 +5,8 @@
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/client/portal.css">
 <link rel="stylesheet" href="/client/orders.css"><script defer src="/client/orders.js"></script>
-<script defer src="/billing-state.js"></script></head><body class="client orders">
-<aside class="shell" aria-label="CLIENT PORTAL">
-  <div class="mast"><a href="/"><img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO"></a><span class="badge">CLIENT PORTAL</span><strong>My Orders</strong></div>
-  <nav aria-label="Main navigation">
-    <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 3l9 7v11h-6v-7H9v7H3Z"/></svg><span>Home</span><span class="short">Home</span></a>
-    <a href="/client/book.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4ZM3 7l9 4 9-4M12 11v10M8 5l9 4"/></svg><span>Quick Book</span><span class="short">Book</span></a>
-    <a href="/client/orders.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6"/></svg><span>My Orders</span><span class="short">Orders</span></a>
-    <a href="/client/track.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10q0 5-8 12Q4 15 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg><span>Track</span><span class="short">Track</span></a>
-  </nav>
-  <a class="session" href="/client/orders.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7a5 5 0 1 1 3 4L6 21H3v-4l9-9zM18 6h.1"/></svg>Billing Key<span id="keyState">Locked</span></a>
-</aside>
+<link rel="stylesheet" href="/client/assets/client-shell.css"><script defer src="/client/assets/client-shell.js"></script><link rel="stylesheet" href="/workspace.css"><script defer src="/sidebar.js"></script></head><body class="client orders">
+
 <main>
   <div class="row between"><h1>My Shipments &amp; GST Billing</h1>
     <div class="row"><button id="lock" hidden>Lock</button><button class="primary" id="invoice" disabled>View Monthly GST Invoice</button></div>
@@ -48,7 +39,7 @@
   <label>Billing key<input id="key" type="password" required autocomplete="off"></label>
   <small>Your billing key stays in this tab.</small>
   <p role="status"></p>
-  <div class="row"><a class="button" href="/">Home</a><button class="primary">View orders</button></div>
+  <div class="row"><a class="button" href="dashboard.html">Home</a><button type="button" id="sample">Sample orders</button><button class="primary">View orders</button></div>
 </form></dialog>
 <dialog id="statement" aria-labelledby="title">
   <div class="row between controls">

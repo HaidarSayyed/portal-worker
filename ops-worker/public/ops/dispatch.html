@@ -4,21 +4,23 @@
 <title>Dispatch Desk · EAGLE — Speed Express Courier &amp; Cargo</title>
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ops/dispatch.css">
-<script defer src="/ops/dispatch.js"></script><script src="/ops/shipments.js"></script></head>
+<script defer src="/ops/dispatch.js"></script><script src="/ops/shipments.js"></script><link rel="stylesheet" href="/workspace.css"><script defer src="/ops/controls.js"></script><script defer src="/sidebar.js"></script></head>
 <body class="tower">
-<aside class="shell" aria-label="OPS CONTROL TOWER">
+<aside data-sidebar class="shell" aria-label="OPS CONTROL TOWER">
   <div class="mast"><a href="/"><img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO"></a><span class="badge">OPS CONTROL TOWER</span><strong>Dispatch Desk</strong></div>
   <nav aria-label="Main navigation">
     <a href="/ops/dispatch.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V5h11v12H8M14 9h4l4 5v3h-2M14 17h2M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M21 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg><span>Dispatch Desk</span><span class="short">Dispatch</span></a>
     <a href="/ops/ledger.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 16v-5M14 16V6M19 16V9"/></svg><span>Margin Ledger</span><span class="short">Ledger</span></a>
-    <button type="button" class="session" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Lock Session</span><span class="short">Lock</span></button>
+    <button type="button" class="session" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Lock Session</span><span class="short">Lock</span><kbd>Alt L</kbd></button>
   </nav>
 </aside>
+<div class="utility"><h1>Vendor Dispatch &amp; AWB Mapping</h1><small>Control tower</small>
+<button id="refresh">↻ Refresh</button><button class="primary" id="export" disabled>Export CSV</button></div>
 <main>
 
-<div class="row between"><h1>Vendor Dispatch &amp; AWB Mapping</h1><div class="row"><a id="proofLink" class="button" href="#proofs">POD Queue</a><button class="primary" id="book">+ New Test Booking</button></div></div>
+<div class="row between"><h2>Dispatch desk</h2><div class="row"><a id="proofLink" class="button" href="#proofs">POD Queue</a><button class="primary" id="book">+ New Test Booking</button></div></div>
 <p role="status"></p>
-<div class="row between toolbar"><input type="search" placeholder="Search House AWB, Vendor AWB or client" aria-label="Search House AWB, Vendor AWB or client"><span class="muted" id="count"></span><button id="refresh">↻ Refresh</button></div>
+<div class="row between toolbar"><input type="search" placeholder="Search House AWB, Vendor AWB or client" aria-label="Search House AWB, Vendor AWB or client"><span class="muted" id="count"></span></div>
 <div id="filters" class="row">
 <button data-filter="all">All</button><button data-filter="open">Unassigned</button><button data-filter="moving">In Transit</button>
 <button data-filter="alert">Margin Alert</button><button data-filter="pending">POD Pending</button>

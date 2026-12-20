@@ -48,11 +48,11 @@ function render() {
     cells[5].textContent = r.date
     const awb = encodeURIComponent(r.house_awb)
     const actions = add(cells[6],'span','')
-    add(actions,'a','Track','button primary').href = '/client/track.html?awb=' + awb
+    add(actions,'a','Track','button primary').href = '/client/track.html?awb=' + awb + (r.sample?'&sample=1':'')
     if (r.approved_pod_key) {
       const link = add(actions,'a','POD','button')
-      link.href = '/api/public/pod/' + awb
-      link.download = 'EAGLE-POD-' + r.house_awb + '.jpg'
+      link.href = r.preview || '/api/public/pod/' + awb
+      link.download = 'EAGLE-POD-' + r.house_awb + (r.sample?'.svg':'.jpg')
     }
   }
   $('#count').textContent = fragment.childElementCount
@@ -116,11 +116,13 @@ const unlock = $('#unlock')
 const keyInput = $('#key')
 const storageKey = 'clientKey'
 let controller
-if (['127.0.0.1','localhost'].includes(location.hostname)) keyInput.placeholder = 'Local dev · dev-ops-key'
 
 function lock() {
   controller?.abort()
   sessionStorage.removeItem(storageKey)
+  sessionStorage.removeItem('company')
+  $('#refresh').hidden = false
+  $('#title').textContent = 'GST Tax Invoice'
   window.dispatchEvent(new Event('billingchange'))
   keyInput.value = search.value = ''
   statement.close()
@@ -163,6 +165,7 @@ async function load(key) {
     }
     if (signal.aborted) return
     sessionStorage.setItem(storageKey,key)
+    sessionStorage.company=rows[0]?.client_name || 'Client account'
     window.dispatchEvent(new Event('billingchange'))
     keyInput.value = ''
     unlock.close()
@@ -180,6 +183,15 @@ async function load(key) {
   }
 }
 
+$('#sample').onclick = async () => {
+  const {samples,sampleProof} = await import('./assets/sample.js')
+  unlock.close()
+  populate(samples().map(r=>({...r,preview:sampleProof(r)})))
+  $('#dashboard').hidden = $('#lock').hidden = false
+  $('#refresh').hidden = true
+  $('#message').textContent = 'Sample orders · Client 1'
+  $('#title').textContent = 'Sample GST Invoice'
+}
 $('#unlock form').onsubmit = e => { e.preventDefault(); load(keyInput.value.trim()) }
 unlock.oncancel = e => e.preventDefault()
 $('#lock').onclick = lock

@@ -1,0 +1,9 @@
+:root{
+ --bg-canvas:#F6F6F4;--bg-surface:#FFFFFF;--bg-subtle:#EFEFED;--border-hairline:#E8E8E5;
+ --ink-primary:#111111;--ink-secondary:#5C5C57;--ink-muted:#8E8E88;--status-alert:#B91C1C;
+ --canvas:var(--bg-canvas);--ink:var(--ink-primary);--soft:var(--bg-subtle);--muted:var(--ink-secondary);
+ --line:1px solid var(--border-hairline)
+}
+body{font-family:Inter,Instrument,-apple-system,BlinkMacSystemFont,sans-serif}
+button,.button{border-radius:11px}
+input::placeholder{color:var(--ink-muted)}

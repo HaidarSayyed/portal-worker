@@ -22,12 +22,16 @@ function add(parent,tag,text,style) {
 function chart(buckets) {
   const chart = $('#chart')
   chart.replaceChildren()
+  $('#tip').hidden = true
+  $('#ticks').replaceChildren()
   if (!buckets.length) { chart.textContent = 'No shipments in this selection.'; return }
   let peak = 1, loss = 0
   for (const b of buckets) {
     peak = Math.max(peak,b.cost + Math.max(0,b.profit))
     loss = Math.max(loss,-b.profit)
   }
+  const tick = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',notation:'compact',maximumFractionDigits:2})
+  for (let i=0; i<=4; i++) add($('#ticks'),'span',tick.format((peak-i*(peak+loss)/4)/100))
   const scale = n => (100*n/(peak+loss)) + '%'
   chart.style.setProperty('--zero',scale(loss))
   const fragment = document.createDocumentFragment()
@@ -35,7 +39,15 @@ function chart(buckets) {
     const col = add(fragment,'div',null,'bucket')
     const date = b.day == null ? null : dateOf(b.day)
     const detail = [date || 'Undated', b.count + ' shipments', 'Cost ' + amount(b.cost), 'Margin ' + amount(b.profit)].join(' · ')
-    col.title = detail
+    const tip = $('#tip')
+    col.onmouseenter = col.onfocus = () => {
+      tip.textContent = detail
+      tip.hidden = false
+      const box = col.getBoundingClientRect()
+      tip.style.left = Math.max(8,Math.min(window.innerWidth-tip.offsetWidth-8,box.left+(box.width-tip.offsetWidth)/2))+'px'
+      tip.style.top = Math.max(8,box.top-tip.offsetHeight)+'px'
+    }
+    col.onmouseleave = col.onblur = () => { tip.hidden = true }
     col.tabIndex = 0
     col.setAttribute('aria-label',detail)
     add(col,'strong',String(b.count))
@@ -62,10 +74,33 @@ function render() {
   $('#mapped').textContent = totals.mapped + ' mapped'
   $('#alerts').textContent = totals.alerts
   $('#exceptions').textContent = (totals.alerts-unmapped) + ' low margin · ' + unmapped + ' unmapped'
+  $('#percent').className = totals.percent==null ? '' : totals.percent>=18?'healthy':'low'
+  $('#exceptions').className = totals.alerts?'unmapped':''
+  $('#queueCount').textContent = totals.alerts
+  const queue = $('#attention')
+  queue.replaceChildren()
+  if (!totals.alerts) queue.textContent = 'No shipments need attention.'
+  for (const r of totals.items) {
+    if (r.status==='Healthy') continue
+    const item = add(queue,'div')
+    const label = add(item,'div')
+    add(label,'code',r.awb)
+    add(label,'small',r.status==='Unmapped'?'Unmapped':'Low margin · '+pct(r.percent))
+    const link = add(item,'a','Map Vendor →')
+    link.href = '/ops/dispatch.html?map='+encodeURIComponent(r.awb)
+  }
+  chart(totals.buckets)
+  reconcile(totals.items)
+}
+
+function reconcile(items){
+  const query = $('#find').value.trim().toLowerCase()
+  const status = $('#status').value
+  visible = items.filter(r=>(!status || r.status===status) &&
+    (!query || [r.awb,r.client,r.vendor,r.reference].some(value=>value?.toLowerCase().includes(query))))
   $('#count').textContent = visible.length
   $('#export').disabled = !visible.length
   $('#empty').hidden = !!visible.length
-  chart(totals.buckets)
   const fragment = document.createDocumentFragment()
   for (const r of visible) {
     const tr = add(fragment,'tr')
@@ -73,7 +108,10 @@ function render() {
     values.forEach((value,i)=>{
       const td = add(tr,'td')
       td.dataset.label = labels[i]
-      if (i === 7) add(td,'span',r.status,r.status === 'Margin Alert' ? 'pill alert' : 'pill')
+      if (i === 7) {
+        const low = r.status==='Margin Alert'
+        add(td,'span',low?'Low Margin':r.status,'pill signal '+(low?'low':r.status.toLowerCase()))
+      }
       else add(td,'span',value ?? '—')
       if (i === 2 && r.reference) add(td,'small',r.reference)
       if (i === 6 && r.percent != null) add(td,'small',pct(r.percent))
@@ -82,7 +120,11 @@ function render() {
   $('tbody').replaceChildren(fragment)
 }
 
+$('#find').oninput = $('#status').onchange = () => reconcile(report(rows,days,alertsOnly).items)
+window.addEventListener('scroll',()=>{ $('#tip').hidden = true },true)
+
 function lock() {
+  $('#find').value = $('#status').value = ''
   request?.abort()
   sessionStorage.removeItem(storageKey)
   rows = []
