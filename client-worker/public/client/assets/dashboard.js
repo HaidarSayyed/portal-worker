@@ -88,7 +88,7 @@ function home(){
   <div class="startGrid">
    <section class="overview">
     <h1>Today's Shipment<br><span>Status Update.</span></h1>
-    <form class="quickTrack" action="track.html"><label>${icon('search')}<input name="awb" aria-label="House AWB" placeholder="Track your shipment" maxlength="60" required></label>
+    <form class="quickTrack" action="track.html"><label>${icon('search')}<input name="awb" aria-label="Eagle Tracking No." placeholder="Track your shipment" maxlength="60" required></label>
      <button class="primary" aria-label="Track shipment"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M3 12h18"/></svg></button></form>
     <div class="homeLine"><h2>Shipment Overview</h2><a href="dashboard.html">See all</a></div>
     <div class="pair">${['Shipments','Shipping cost'].map((name,i)=>`
@@ -167,7 +167,7 @@ function dashboard(){
  main.insertAdjacentHTML('beforeend',`
  <header><div><h1>Good ${hour<12?'morning':hour<17?'afternoon':'evening'}, ${escape(rows[0].client_name)}</h1>
  <small>${date(today,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</small></div>
- <form action="track.html" class="quickTrack">${icon('search')}<input aria-label="House AWB" required name="awb" placeholder="Enter House AWB…"><button>Track</button></form>
+ <form action="track.html" class="quickTrack">${icon('search')}<input aria-label="Eagle Tracking No." required name="awb" placeholder="Enter Tracking No."><button>Track</button></form>
  </header>
  <div class="metrics">
  ${metric('In Transit',count('In Transit'),`<span class="tag">+${transit} booked in 24h</span>`,'truck')}
@@ -179,9 +179,9 @@ function dashboard(){
  <div class="issue">${icon('alert')}<div><strong>Delivery attempt failed</strong><small><code>${escape(r.house_awb)}</code> · ${escape(r.receiver||r.dest_pin)}</small></div>
  <button data-retry="${r.id}">${sessionStorage.getItem('attempt.'+r.house_awb)?'Update Instructions':'Request Re-attempt'}</button></div>`).join(''):'<div class="issue">No active exceptions — all shipments are moving on schedule.</div>'}</section>
  <div class="splitGrid"><section class="card feed"><div class="feedTop"><h2>Active shipments</h2>
- <div class="searchBox">${icon('search')}<input type="search" aria-label="Filter shipments" placeholder="AWB, consignee or pincode"></div></div>
+ <div class="searchBox">${icon('search')}<input type="search" aria-label="Filter shipments" placeholder="Tracking No., name or PIN"></div></div>
  <div class="tabs">${filters.map(f=>`<button aria-pressed="${f==='All'}">${f}</button>`).join('')}</div>
- <table><thead><tr><th>House AWB</th><th>Route</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
+ <table><thead><tr><th>Eagle Tracking No.</th><th>Route</th><th>Status</th><th>Actions</th></tr></thead><tbody></tbody></table>
  <div class="pager"><span></span><button id="prev">Previous</button><button id="next">Next</button></div></section>
  <div class="tools"><form class="card estimate" action="book.html"><h2>${icon('box')} Rate estimator</h2>
  <label>Dimensions (cm)</label><div class="dims">${['length_cm','width_cm','height_cm'].map((name,i)=>`<input type="number" required min="0.01" step="any" name="${name}" aria-label="${name}" placeholder="${'LWH'[i]}" value="${[30,20,15][i]}">`).join(' × ')}</div>
@@ -230,7 +230,7 @@ function relative(time){
  const minutes=Math.max(0,Math.floor((today-time)/60000))
  return minutes<60?minutes+'m ago':minutes<1440?Math.floor(minutes/60)+'h ago':date(time,{day:'numeric',month:'short'})
 }
-const awb=r=>`<code>${escape(r.house_awb)}</code><button class="copy" aria-label="Copy AWB" data-copy="${r.id}">${icon('copy')}</button>`
+const awb=r=>`<code>${escape(r.house_awb)}</code><button class="copy" aria-label="Copy Eagle Tracking No." data-copy="${r.id}">${icon('copy')}</button>`
 const ledgers=[]
 function billing(){
  const groups=new Map()
@@ -261,13 +261,13 @@ function invoice(list,title){
  $('#printout').innerHTML=`<h2>EAGLE — Speed Express Courier & Cargo</h2>
  <h1>${demo?'Sample':'Draft'} GST Invoice</h1><p>${escape(title)} · SAC 996812 · Courier & Cargo Services</p>
  <p>${escape(list[0].client_name)} · GSTIN ${escape(list[0].client_gstin||'—')}</p>
- <table><thead><tr><th>House AWB</th><th>Booked</th><th>Amount</th></tr></thead>
+ <table><thead><tr><th>Eagle Tracking No.</th><th>Booked</th><th>Amount</th></tr></thead>
  <tbody>${list.map(r=>`<tr><td>${escape(r.house_awb)}</td><td>${date(r.created)}</td><td>${currency(r.selling_price)}</td></tr>`).join('')}</tbody></table>
  <section>Subtotal ${currency(base)}<br>CGST 9% ${currency(charge)}<br>SGST 9% ${currency(charge)}<h2>Total ${currency(base+2*charge)}</h2></section>`
  window.print()
 }
 function csv(l){
- const data=[['Statement','Period','Status','SAC','Shipments','Taxable INR','GST INR','Total INR'],[l.id,l.period,l.status,996812,l.list.length,l.base,l.gst.toFixed(2),(l.base+l.gst).toFixed(2)],[],['House AWB','Booking date','Taxable INR'],...l.list.map(r=>[r.house_awb,date(r.created),r.selling_price])]
+ const data=[['Statement','Period','Status','SAC','Shipments','Taxable INR','GST INR','Total INR'],[l.id,l.period,l.status,996812,l.list.length,l.base,l.gst.toFixed(2),(l.base+l.gst).toFixed(2)],[],['Eagle Tracking No.','Booking date','Taxable INR'],...l.list.map(r=>[r.house_awb,date(r.created),r.selling_price])]
  const content=data.map(line=>line.map(v=>'"'+String(v).replace(/^(?=[=+@-])/,"'").replaceAll('"','""')+'"').join(',')).join('\r\n')
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([content],{type:'text/csv'}))
@@ -322,8 +322,8 @@ document.addEventListener('click',async e=>{
  const d=target.dataset
  if('copy' in d){
   const value=rows[d.copy].house_awb
-  try{await navigator.clipboard.writeText(value);toast('AWB copied to clipboard')}
-  catch{window.prompt('Copy House AWB',value)}
+  try{await navigator.clipboard.writeText(value);toast('Eagle Tracking No. copied to clipboard')}
+  catch{window.prompt('Copy Eagle Tracking No.',value)}
  }else if('retry' in d)retry(rows[d.retry])
  else if('view' in d || 'proof' in d)detail(rows[d.view??d.proof],'proof' in d)
  else if('invoice' in d){

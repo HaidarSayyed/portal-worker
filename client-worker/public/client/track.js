@@ -35,7 +35,7 @@ form.onsubmit = async event => {
     } else {
       response = await fetch(path,{signal})
     }
-    if (!response.ok) throw new Error(response.status === 404 ? 'Shipment not found. Check the House AWB.' : '')
+    if (!response.ok) throw new Error(response.status === 404 ? 'Shipment not found. Check your Eagle Tracking No.' : '')
     const {shipment:s, events} = await response.json()
     while (response.headers.get('X-Has-More') === '1') {
       response = await fetch(path + '?offset=' + events.length, {signal})
