@@ -19,11 +19,22 @@ form.onsubmit = async event => {
     const sample = new URLSearchParams(location.search).has('sample')
     const examples = sample ? await import('./assets/sample.js') : null
     const row = new URLSearchParams(location.search).get('awb')===id && examples?.samples().find(r=>r.house_awb===id)
-    const responseData = row ? {shipment:row,events:[
-      ...(row.branded_status==='Booked'?[]:[{branded_event:row.branded_status,city:row.city,event_time:new Date(row.updated).toISOString()}]),
-      {branded_event:'Booked',city:'Mumbai',event_time:row.created_at}
-    ]} : null
-    let response = row ? Response.json(responseData) : await fetch(path, {signal})
+    let response
+    if (row) {
+      const status = row.branded_status
+      const journey = ['Booked']
+      if (status !== 'Booked') journey.push('Picked up','In Transit')
+      if (['Out for Delivery','Delivered','Undelivered'].includes(status)) journey.push('Out for Delivery')
+      if (status !== journey.at(-1)) journey.push(status)
+      const start = Date.parse(row.created_at)
+      const sampleEvents = journey.map((branded_event,index)=>({
+        branded_event, city:index<2?'Mumbai':index===2?'':row.city,
+        event_time:new Date(start+(row.updated-start)*index/Math.max(1,journey.length-1)).toISOString()
+      }))
+      response = Response.json({shipment:row,events:sampleEvents.reverse()})
+    } else {
+      response = await fetch(path,{signal})
+    }
     if (!response.ok) throw new Error(response.status === 404 ? 'Shipment not found. Check the House AWB.' : '')
     const {shipment:s, events} = await response.json()
     while (response.headers.get('X-Has-More') === '1') {
@@ -39,7 +50,7 @@ form.onsubmit = async event => {
     const list = $('ol')
     document.getElementById("steps").textContent = events.length + " milestones"
     list.replaceChildren()
-    for (const {branded_event,city,event_time} of events) {
+    for (const {branded_event,city,event_time} of events.reverse()) {
       const item = document.createElement('li')
       const title = document.createElement('strong')
       const info = document.createElement('small')
@@ -50,11 +61,17 @@ form.onsubmit = async event => {
       list.append(item)
     }
     if (!events.length) list.textContent = 'No updates yet'
+    if (s.branded_status !== 'Delivered') {
+      const next=document.createElement('li')
+      next.className='pending'
+      next.textContent='Delivery pending'
+      list.append(next)
+    }
     const proof = document.createElement(s.approved_pod_key ? 'a' : 'span')
     if (s.approved_pod_key) {
       proof.href = row ? examples.sampleProof(row) : '/api/public/pod/' + encodeURIComponent(s.house_awb)
       proof.download = 'EAGLE-POD-' + s.house_awb + (row?'.svg':'.jpg')
-      proof.className = 'button primary'
+      proof.className = 'button primary gold'
       proof.textContent = 'Download Branded POD'
     } else {
       proof.className = 'pill'
@@ -107,7 +124,15 @@ $('#mic').onclick = () => {
     message.textContent = 'Voice input unavailable. Type your shipment ID.'
   }
 }
-$('#example').hidden = !['localhost','127.0.0.1'].includes(location.hostname)
-$('#example').onclick = () => { input.value = 'DEMO001'; form.requestSubmit() }
+$('#example').hidden = false
+$('#example').onclick = () => { location.href='/client/track.html?awb=EAG-849201&sample=1' }
+$('#another').onclick = () => {
+  history.replaceState(null,'',location.pathname)
+  $('#result').hidden=true
+  $('#intro').hidden=false
+  message.textContent=''
+  input.value=''
+  input.focus()
+}
 input.value = new URLSearchParams(location.search).get('awb') || ''
 if (input.value) form.requestSubmit()

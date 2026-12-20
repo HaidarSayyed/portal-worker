@@ -1,51 +1,38 @@
 ;(() => {
-  const pages = [
-    ['home','Home','Home','M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],
-    ['dashboard','Dashboard','Pulse','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
-    ['book','Quick Book','Book','M12 3v18M3 12h18'],
-    ['orders','My Orders','Orders','M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5'],
-    ['track','Track AWB','Track','M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0'],
-    ['billing','Billing & GST','Billing','M5 2h14v20l-4-2-3 2-3-2-4 2ZM9 8h6m-6 5h6']
-  ]
   const current = location.pathname.split('/').pop().split('.')[0] || 'home'
-  const rail = document.createElement('aside')
-  rail.className = 'rail'
-  rail.dataset.sidebar = ''
-  rail.setAttribute('aria-label','Client portal')
-  rail.innerHTML = `<a class="brand" aria-label="EAGLE home" href="/"><img src="/assets/eagle-logo.svg" alt="EAGLE"></a>
-    <span class="badge">CLIENT PORTAL</span>
-    <nav aria-label="Client navigation">${pages.map(([slug,title,short,path]) =>
-      `<a ${['dashboard','billing'].includes(slug)?'data-menu-only':''} href="${slug==='home'?'/':'/client/'+slug+'.html'}" ${current===slug?'aria-current="page"':''}><svg aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg><span>${title}</span><b>${short}</b></a>`).join('')}</nav>
-    <footer><div id="keyState"></div><strong id="company"></strong><div><small>Client ID 1</small><a href="/client/login.html"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg><span>Sign Out</span></a></div></footer>`
-  document.body.prepend(rail)
-  const title = pages.find(([id])=>id===current)?.[1] || 'Client access'
-  rail.insertAdjacentHTML('afterend',`<div class="utility"><strong>${title}</strong><small>Client portal</small>
-    <a class="button primary" href="/client/book.html">+ New Shipment</a></div>`)
-  const account = () => {
-    const state = rail.querySelector('#keyState')
-    const link = rail.querySelector('footer a')
-    const action = sessionStorage.clientKey ? 'Sign Out' : 'Sign In'
-    link.querySelector('span').textContent = action
-    link.title = action
-    link.setAttribute('aria-label',action)
-    link.querySelector('svg').innerHTML = sessionStorage.clientKey
-      ? '<path d="M10 4H4v16h6m0-8h11m-5-5 5 5-5 5"/>'
-      : '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/>'
-    state.textContent = sessionStorage.clientKey ? 'Billing Key · Active' : 'Billing Key · Locked'
-    state.classList.toggle('active', Boolean(sessionStorage.clientKey))
-    rail.querySelector('strong').textContent = sessionStorage.getItem('company') || (sessionStorage.clientKey ? 'Client account' : 'Aster Studio · Demo')
+  const pages = [
+    ['home','Home','M3 10 12 3l9 7v11h-6v-7H9v7H3Z'],
+    ['book','Create shipment','M2 17V5h13v12H9m6-9h4l3 5v4h-1M8 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0m13 0a2 2 0 1 1-4 0 2 2 0 1 1 4 0'],
+    ['track','Track','M3 8V3h5m8 0h5v5m0 8v5h-5m-8 0H3v-5M3 12h18M8 7v2m4-2v2m4-2v2m-8 6v2m4-2v2m4-2v2'],
+    ['orders','My orders','M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5']
+  ]
+  const shell = document.createElement('header')
+  shell.className = 'portalHead'
+  shell.innerHTML = `<a class="brand" href="/"><img src="/assets/eagle-logo.svg" alt="EAGLE home"></a>
+    <a class="back" href="/" aria-label="Back to home">‹</a>
+    <span class="pageName">${current==='track'?'Shipment Tracking':pages.find(p=>p[0]===current)?.[1]||'EAGLE'}</span>
+    <nav class="dock" aria-label="Client navigation">${pages.map(([slug,label,path])=>
+      `<a href="${slug==='home'?'/':'/client/'+slug+'.html'}" aria-label="${label}" title="${label}" ${current===slug?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg><span>${label}</span></a>`).join('')}</nav>
+    <details class="userMenu"><summary aria-label="Account and more">•••</summary><div>
+    <strong></strong><a href="/client/dashboard.html">Shipment dashboard</a>
+    <a href="/client/billing.html">Billing & GST</a>
+    <a href="/client/login.html" id="sessionAction"></a></div></details>`
+  document.body.prepend(shell)
+  const menu = shell.querySelector('details')
+  const action = shell.querySelector('#sessionAction')
+  function account(){
+    shell.querySelector('strong').textContent=sessionStorage.company || (sessionStorage.clientKey?'Client account':'Sample account')
+    action.textContent=sessionStorage.clientKey?'Sign out':'Sign in'
   }
-  account()
-  window.addEventListener('billingchange',account)
   function signOut(){
     for(const key of Object.keys(sessionStorage)) if(key.startsWith('attempt.')) sessionStorage.removeItem(key)
     for(const key of ['clientKey','company','eagle.records','eagle.settings']) sessionStorage.removeItem(key)
   }
-  rail.querySelector('footer a').onclick = () => { if (sessionStorage.clientKey) signOut() }
+  action.onclick=()=>{if(sessionStorage.clientKey) signOut()}
+  account()
+  document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.open=false})
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')menu.open=false})
+  window.addEventListener('billingchange',account)
   window.addEventListener('signout',signOut)
   window.addEventListener('pageshow',e=>{if(e.persisted) location.reload()})
-  fetch('/assets/eagle-logo.svg').then(r=>r.text()).then(text=>{
-    const logo = new DOMParser().parseFromString(text,'image/svg+xml').documentElement
-    if(logo.localName==='svg') rail.querySelector('.brand').replaceChildren(logo)
-  }).catch(()=>{})
 })()

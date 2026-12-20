@@ -71,108 +71,81 @@ const total = list=>list.reduce((sum,r)=>sum+Math.round(r.selling_price*100),0)/
 const tax = amount=> Math.round(amount*9)/100
 function home(){
  const recent=[...rows].sort((a,b)=>b.created-a.created).slice(0,5)
- const active=rows.filter(r=>r.state!=='Delivered')
- const pending=rows.filter(r=>r.state==='Exception'||(r.state==='Delivered'&&!r.approved_pod_key))
- const delivered=rows.filter(r=>r.state==='Delivered'&&today-r.time<30*86400000)
- const period=month(recent[0].created)
- const latest=rows.filter(r=>month(r.created)===period)
- const base=total(latest)
- const tracking=r=>'track.html?awb='+encodeURIComponent(r.house_awb)+(demo?'&sample=1':'')
- const groups=[
-  ['Active shipments',active,'truck'],
-  ['Out for delivery',active.filter(r=>r.state==='Out for Delivery'),'pin'],
-  ['Delivered · 30 days',delivered,'check'],
-  ['Needs attention',pending,'alert'],
-  ['Proof of delivery',rows.filter(r=>r.state==='Delivered'),'file']
- ]
- const services=[
-  ['credit','Credit Booking','Bill monthly','book.html?mode=credit'],
-  ['cash','Prepaid Booking','Pay upfront','book.html?mode=prepaid'],
-  ['box','COD Booking','Collect on delivery','book.html?mode=cod'],
-  ['orders','My Orders','View shipment history','orders.html'],
-  ['track','Track Shipment','Search by House AWB','track.html'],
-  ['proof','Proof of Delivery','View delivery receipts',null],
-  ['rate','Rate Calculator','Estimate shipping cost','dashboard.html#rates'],
-  ['bill','Billing & GST','View monthly invoices','billing.html'],
-  ['report','Shipment Dashboard','Review delivery alerts','dashboard.html']
- ]
- const toolbar=$('.utility')
- toolbar.querySelector('strong').replaceWith(Object.assign(document.createElement('img'),{
-   src:'/assets/eagle-logo.svg',alt:'EAGLE',className:'utilityLogo'
- }))
- const mode=$('.mode')
- const source=mode.querySelector('span')
- const access=$('#accessLink')
- const company=rows[0].client_name || 'Client 1'
- toolbar.querySelector('small').remove()
- toolbar.insertAdjacentHTML('beforeend',`
-   <form class="quickTrack" action="track.html">${icon('search')}<input name="awb" aria-label="House AWB" placeholder="Enter House AWB…" required><button>Track</button></form>
-   <a class="monthLink" href="billing.html" title="${escape(period)} · ${demo?'Sample':'Draft'} invoice including GST">${icon('file')}${currency(base+2*tax(base))}</a>
-   <details class="profile"><summary aria-label="Account menu"><span>${escape(company)}</span><b>${escape(company[0].toUpperCase())}</b></summary><div><strong>${escape(company)}</strong><a href="billing.html">Billing & GST</a></div></details>`)
- $('.profile div').append(access)
- document.addEventListener('click',e=>{if(!e.target.closest('.profile'))$('.profile').open=false})
- document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.profile').open=false})
- mode.remove()
- main.insertAdjacentHTML('beforeend',`
-  <div class="overviewTitle"><h1>Shipment overview</h1><small>${escape(source.textContent)}</small></div>
-  <div class="metrics">
-   ${groups.slice(0,4).map(([label,list,symbol],index)=>`
-    <button class="metric card" data-group="${index}" ${index===2&&!demo?'title="Last 30 days by booking date"':index===3?'title="Pending POD or exception"':''}>
-     <span>${label}${icon(symbol)}</span><strong>${list.length}</strong>
-     <small>View shipments ${icon('arrow')}</small>
-    </button>`).join('')}
-  </div>
-  <div class="serviceTitle"><h2>Quick actions</h2><div class="chips">Recent ${recent.slice(0,3).map(r=>`<a href="${tracking(r)}">${escape(r.house_awb)}</a>`).join('')}</div></div>
-  <nav class="serviceGrid" aria-label="Shipment services">
-   ${services.map(([id,title,subtitle,url])=>{
-     const tag=url?'a':'button'
-     return `<${tag} class="card serviceTile" ${url?'href="'+url+'"':'data-group="4"'}>
-      <span class="drawing"><svg aria-hidden="true" viewBox="0 0 96 80"><use href="/client/assets/services.svg#${id}"/></svg></span>
-      <span class="caption">${title}<small>${subtitle}</small></span>
-      <svg class="chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
-     </${tag}>`
-   }).join('')}
-  </nav>
-  <div class="homeGrid">
-   <section class="card recent">
-    <div class="homeTitle"><h2>Recent shipments</h2><a href="orders.html">View all orders →</a></div>
-    <table><thead><tr><th>House AWB</th><th>Destination</th><th>Mode / Weight</th><th>Status</th><th>Actions</th></tr></thead>
-    <tbody>${recent.map(r=>`<tr>
-     <td><code>${escape(r.house_awb)}</code></td>
-     <td>${escape(r.city||r.dest_pin)}${r.city?`<small>${escape(r.dest_pin)}</small>`:''}</td>
-     <td>${r.service?(r.service==='Express Air'?'Air':'Surface')+' · ':''}${escape(r.weight_kg)} kg</td>
-     <td><span class="tag">${r.state}</span></td>
-     <td><a href="${tracking(r)}">Track</a><button data-label-id="${r.id}">Label</button><button data-proof="${r.id}">POD</button></td>
-    </tr>`).join('')}</tbody></table>
+ const exceptions=rows.filter(r=>r.state==='Exception')
+ const company=rows[0].client_name||'Client 1'
+ const hour=Number(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',timeZone:'Asia/Kolkata'}))
+ const source=$('.mode span').textContent
+ const day=86400000
+ const ist=19800000
+ const start=Math.floor((today+ist)/day)*day-ist
+ const periods='<option value="1">Today</option><option value="7">7 days</option><option value="30">30 days</option>'
+ main.innerHTML=`<section class="welcome">
+   <div class="avatar">${escape(company[0])}</div>
+   <div><small>☼ Good ${hour<12?'morning':hour<17?'afternoon':'evening'}</small><strong>${escape(company)}${demo?'<em>Demo</em>':''}</strong></div>
+   <a class="button" href="book.html">+ Book</a>
+   <button class="bell" aria-label="Delivery alerts, ${exceptions.length}" id="alerts"><svg viewBox="0 0 24 24"><path d="M6 10a6 6 0 0 1 12 0c0 4 2 6 2 7H4c0-1 2-3 2-7M10 20q2 3 4 0"/></svg>${exceptions.length?`<sup>${exceptions.length}</sup>`:''}</button>
+  </section>
+  <div class="startGrid">
+   <section class="overview">
+    <h1>Today's Shipment<br><span>Status Update.</span></h1>
+    <form class="quickTrack" action="track.html"><label>${icon('search')}<input name="awb" aria-label="House AWB" placeholder="Track your shipment" maxlength="60" required></label>
+     <button class="primary" aria-label="Track shipment"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5M3 12h18"/></svg></button></form>
+    <div class="homeLine"><h2>Shipment Overview</h2><a href="dashboard.html">See all</a></div>
+    <div class="pair">${['Shipments','Shipping cost'].map((name,i)=>`
+     <section class="card figure"><div class="homeLine"><span>${i?'₹':icon('box')}</span><select aria-label="${name} period">${periods}</select></div>
+      <strong></strong><p>${name}</p><a href="${i?'billing':'orders'}.html"><small></small>${icon('arrow')}</a></section>`).join('')}</div>
    </section>
-   <div class="launch">
-    <form class="card" action="book.html"><h2>${icon('box')} Quick Book</h2>
-     <label>Dimensions in cm · L × W × H</label>
-     <div class="dims">${['length','width','height'].map((name,i)=>`<input name="${name}_cm" type="number" aria-label="${name} in cm" min="0.01" step="any" placeholder="${'LWH'[i]}">`).join(' × ')}</div>
-     <output>Volumetric weight · —</output><button class="primary wide">Continue to booking →</button>
-    </form>
-    <section class="card"><h2>${icon('file')} Billing & GST</h2><p>${period} · ${demo?'Sample':'Draft'} invoice</p>
-    <strong>${currency(base+2*tax(base))}</strong><small>${latest.length} shipments · Including GST</small>
-    <button id="latest">Download invoice ↓</button> <a href="billing.html">Statements →</a></section>
-   </div>
-  </div>`)
- for(const button of main.querySelectorAll('[data-group]')){
-  button.onclick=()=>{
-   const [label,list]=groups[button.dataset.group]
-   openSheet(`<h2>${label}</h2><p>${list.length?list.length+' shipments':'No shipments in this group.'}</p>
-    ${list.map(r=>`<button class="shipmentLink" data-${button.dataset.group==='4'?'proof':'view'}="${r.id}">
-     <code>${escape(r.house_awb)}</code><span>${r.state==='Delivered'?(r.approved_pod_key?'POD available':'POD pending'):r.state}</span>→</button>`).join('')}`)
-  }
- }
- const estimator=$('.launch form')
- estimator.oninput=()=>{
-  const values=[...new FormData(estimator).values()].map(Number)
-  const kg=values.reduce((v,n)=>v*n,1)/5000
-  $('.launch output').textContent='Volumetric weight · '+(values.every(n=>n>0)?Number(kg.toFixed(3))+' kg':'—')
-  for(const field of estimator.querySelectorAll('input'))field.required=values.some(Boolean)
- }
- $('#latest').onclick=()=>invoice(latest,period)
+   <section class="card week"><div class="homeLine"><h2>Weekly shipment overview</h2>
+    <select id="weekRange" aria-label="Chart week"><option value="0">This week</option><option value="7">Last week</option></select></div>
+    <div class="readout" aria-live="polite"></div>
+    <div class="plot"><div class="scale"></div><div class="bars"></div></div>
+   </section>
+  </div>
+  <div class="homeLine"><h2>Recent shipments</h2><a href="orders.html">My orders →</a></div>
+  <section class="card history">${recent.map(r=>`<div><span>${icon('truck')}</span>
+   <button data-view="${r.id}"><strong>${escape(r.house_awb)}</strong><small>${escape(r.origin_pin)} → ${escape(r.dest_pin)} · ${escape(r.weight_kg)} kg</small></button>
+   <a href="track.html?awb=${encodeURIComponent(r.house_awb)}${demo?'&sample=1':''}">${r.state} ${icon('arrow')}</a></div>`).join('')}</section>
+  <div class="homeLine foot"><small>${escape(source)}</small><a href="dashboard.html#rates">Rate calculator →</a></div>`
  bindTrack()
+ $('#alerts').onclick=()=>openSheet(`<h2>Delivery alerts</h2>${exceptions.map(r=>`<button class="shipmentLink" data-view="${r.id}">${escape(r.house_awb)} · Review delivery →</button>`).join('')||'<p>No delivery exceptions.</p>'}`)
+ const range=(from,to)=>rows.filter(r=>r.created>=from && r.created<to)
+ document.querySelectorAll('.figure').forEach((card,i)=>{
+  const select=card.querySelector('select')
+  select.onchange=()=>{
+   const days=Number(select.value),end=start+day
+   const value=list=>i?total(list):list.length
+   const current=value(range(end-days*day,end))
+   const prior=value(range(end-2*days*day,end-days*day))
+   card.querySelector('strong').textContent=i?currency(current):current
+   const delta=prior?Math.round((current-prior)*100/prior):0
+   card.querySelector('small').textContent=prior?
+    `${delta>0?'↑ ':delta<0?'↓ ':''}${Math.abs(delta)}% vs ${days===1?'yesterday':'prior period'}`:
+    (prior===current?'No change':'New this period')
+  }
+  select.onchange()
+ })
+ const select=$('#weekRange')
+ function chart(){
+  const monday=start-((new Date(start+ist).getUTCDay()+6)%7+Number(select.value))*day
+  const data=Array.from({length:7},(_,i)=>{
+   const time=monday+i*day
+   return {time,list:range(time,time+day)}
+  })
+  const step=Math.max(1,Math.ceil(Math.max(...data.map(d=>d.list.length))/4))
+  $('.scale').innerHTML=[4,3,2,1,0].map(n=>`<span>${step*n}</span>`).join('')
+  const bars=$('.bars')
+  bars.innerHTML=data.map(({time,list})=>`<button aria-label="${date(time)} · ${list.length} shipments" style="--height:${list.length*25/step}%">
+   <i></i><span>${date(time,{weekday:'short'})}</span></button>`).join('')
+  function show(index){
+   const {time,list}=data[index]
+   Array.from(bars.children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+   $('.readout').innerHTML=`<small>${date(time,{day:'numeric',month:'short',year:'numeric'})}</small><b>${list.length} shipments</b><span>${currency(total(list))}</span>`
+  }
+  Array.from(bars.children).forEach((el,i)=>el.onfocus=el.onclick=el.onmouseenter=()=>show(i))
+  show(Math.min(6,(start-monday)/day))
+ }
+ select.onchange=chart
+ chart()
 }
 function bindTrack(){
  $('.quickTrack').onsubmit=e=>{

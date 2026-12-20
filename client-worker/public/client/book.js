@@ -69,6 +69,7 @@ function preview(r) {
   text('contact',r.sender_phone)
   text('origin',r.origin_pin)
   text('price',money.format(r.selling_price))
+  text('estimate',money.format(r.selling_price))
 }
 
 function update() {
@@ -109,7 +110,21 @@ function booked(record) {
   window.scrollTo(0,0)
 }
 find('print').onclick = () => window.print()
-form.oninput = update
+find('swap').onclick = () => {
+  const pickup = fields.origin_pin.value
+  fields.origin_pin.value = fields.dest_pin.value
+  fields.dest_pin.value = pickup
+  update()
+}
+find('preset').onchange = event => {
+  const values = event.target.value.split(',')
+  dimensions.forEach((name,i)=>{fields[name].value=values[i]||''})
+  update()
+}
+form.oninput = event => {
+  if (dimensions.includes(event?.target?.name)) find('preset').value=''
+  update()
+}
 form.onsubmit = async event => {
   event.preventDefault()
   const submit = find('submit')

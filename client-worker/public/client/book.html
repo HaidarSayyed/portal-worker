@@ -9,20 +9,27 @@
 <link rel="stylesheet" href="/client/portal.css">
   <link rel="stylesheet" href="/client/book.css">
   <script defer src="/client/book.js"></script>
-<link rel="stylesheet" href="/client/assets/client-shell.css"><script defer src="/client/assets/client-shell.js"></script><link rel="stylesheet" href="/workspace.css"><script defer src="/sidebar.js"></script></head>
+<link rel="stylesheet" href="/client/assets/client-shell.css"><script defer src="/client/assets/client-shell.js"></script><link rel="stylesheet" href="/workspace.css"></head>
 <body class="client quick">
 
 <main>
-  <h1>Quick Booking</h1>
+  <h1>Create Shipment</h1>
   <div class="split">
     <form id="quick" class="stack">
       <section class="panel card">
-        <small>Step 1</small><h2>Route &amp; Weight</h2>
-        <div class="fields">
+        <div class="routePair">
           <label>Pickup Pincode<input name="origin_pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="560001"></label>
+          <button type="button" id="swap" aria-label="Swap pickup and delivery pincodes"><svg viewBox="0 0 24 24"><path d="M7 19V4m-5 5 5-5 5 5m5-4v15m-5-5 5 5 5-5"/></svg></button>
           <label>Delivery Pincode<input name="dest_pin" required inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="400001"></label>
         </div>
+      </section>
+      <section class="panel card">
+        <h2>Package Information</h2>
         <label>Actual Weight (kg)<input required type="number" name="weight_kg" min="0.001" max="9999" step="0.001" placeholder="0.00"></label>
+        <label>Package size<select id="preset">
+          <option value="">Custom dimensions</option><option value="20,15,10">Small · 20 × 15 × 10 cm</option>
+          <option value="30,20,20">Medium · 30 × 20 × 20 cm</option><option value="45,35,30">Large · 45 × 35 × 30 cm</option>
+        </select></label>
         <fieldset><legend>Dimensions · L × W × H (cm)</legend>
           <div class="dimensions">
             <input type="number" aria-label="Length in cm" name="length_cm" min="0.1" max="1000" step="0.1" placeholder="Length">
@@ -31,7 +38,9 @@
           </div>
         </fieldset>
         <div class="weights"><span>Volumetric <b id="volume"></b></span><span>Billable <b id="billable"></b></span></div>
-        <fieldset><legend>Select service</legend>
+      </section>
+      <section class="panel card">
+        <h2>Select Service</h2><fieldset aria-label="Select service">
           <div class="services">
             <label><input type="radio" name="service" value="Standard Surface" checked>Standard Surface<strong id="surface"></strong></label>
             <label><input type="radio" name="service" value="Express Air">Express Air<strong id="air"></strong></label>
@@ -40,7 +49,7 @@
         <small>Estimated per 0.5 kg, rounded up. Surface ₹68 · Air ₹136. The higher of actual and volumetric weight applies.</small>
       </section>
       <section class="panel card">
-        <small>Step 2</small><h2>Sender &amp; Receiver</h2>
+        <h2>Sender &amp; Receiver</h2>
         <div class="fields">
           <label>Sender Name<input name="sender" maxlength="40" required pattern=".*\S.*" autocomplete="section-from name"></label>
           <label>Sender Phone<input name="sender_phone" type="tel" required pattern="[+]?[0-9 ]{10,16}" autocomplete="section-from tel"></label>
@@ -50,7 +59,7 @@
         <label>Receiver Address<textarea name="address" rows="3" required maxlength="140" autocomplete="section-to street-address"></textarea></label>
       </section>
       <section class="panel card">
-        <small>Step 3</small><h2>Payment &amp; Compliance</h2>
+        <h2>Payment &amp; Compliance</h2>
         <label>Declared Value (₹)<input name="declared" type="number" required min="0" step="0.01" placeholder="0.00"></label>
         <label hidden id="eway">E-Way Bill Number<input name="bill" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="12 digits"></label>
         <fieldset><legend>Payment method</legend>
@@ -61,9 +70,11 @@
           </div>
         </fieldset>
         <small>Contact, service, payment and compliance details stay in this tab. Booking does not collect payment or issue an E-Way Bill.</small>
-        <button class="primary wide" id="submit">Book Shipment</button>
-        <p role="status" id="notice"></p>
       </section>
+      <div class="payBar"><div>Estimated total<strong id="estimate"></strong></div>
+        <button class="primary gold" id="submit">Book Shipment</button>
+        <p role="status" id="notice"></p>
+      </div>
     </form>
     <aside class="panel card" id="review">
       <div class="row between"><h2>Label &amp; Summary</h2><span class="pill">4 × 6 in</span></div>

@@ -4,28 +4,28 @@
 <title>Track · EAGLE — Speed Express Courier &amp; Cargo</title>
 <link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/client/portal.css">
-<script defer src="/client/track.js"></script><link rel="stylesheet" href="/client/assets/client-shell.css"><script defer src="/client/assets/client-shell.js"></script><link rel="stylesheet" href="/workspace.css"><script defer src="/sidebar.js"></script></head>
+<script defer src="/client/track.js"></script><link rel="stylesheet" href="/client/assets/client-shell.css"><script defer src="/client/assets/client-shell.js"></script><link rel="stylesheet" href="/workspace.css"></head>
 <body class="client">
 
 <main class="track">
-<h1>Track Shipment</h1>
+<h1>Shipment Tracking</h1>
 <form class="card row search">
 <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
 <input id="awb" aria-label="Track shipment ID" placeholder="Track shipment ID" required maxlength="60" autocomplete="off">
 <button type="button" id="mic" aria-label="Speak shipment ID" title="Speak shipment ID"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3"/></svg></button>
 <button class="primary">Track</button></form>
 <p role="status"></p>
-<section class="card" id="intro"><img src="/parcel.svg" alt=""><h2>Where’s your parcel?</h2>
+<div class="routeMap"><small>Route illustration</small></div><section class="card" id="intro"><h2>Where’s your parcel?</h2>
 <p class="muted">Enter the House AWB from your booking confirmation to see the latest updates.</p>
-<button id="example" hidden>Track sample DEMO001 →</button></section>
-<div id="result" hidden>
-<dl class="card summary">
+<button id="example" hidden>Try a sample shipment →</button></section>
+<div id="result" hidden><button id="another" type="button">Track another shipment</button>
+<dl class="summary">
 <div><dt>House AWB</dt><dd id="number"></dd></div>
 <div><dt>Status</dt><dd><span class="pill" id="milestone"></span></dd></div>
 <div><dt>Route</dt><dd id="route"></dd></div>
 <div><dt>Weight</dt><dd id="weight"></dd></div></dl>
 <div class="details">
-<section class="card"><h2>Shipment Journey <span class="pill" id="steps"></span></h2><ol></ol></section>
-<section class="card"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 15l2 2 5-5"/></svg>Proof of Delivery</h2><div id="proof" aria-live="polite"></div></section>
+<section class="card journey"><h2>Shipment Journey <span class="pill" id="steps"></span></h2><ol></ol></section>
+<section class="card delivery"><h2 class="row"><svg viewBox="0 0 24 24"><path d="M5 2h10l5 5v15H5zM14 2v6h6M9 15l2 2 5-5"/></svg>Proof of Delivery</h2><div id="proof" aria-live="polite"></div></section>
 </div></div></main>
 </body></html>
