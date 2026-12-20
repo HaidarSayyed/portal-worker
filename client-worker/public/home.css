@@ -1,0 +1,27 @@
+.home main{display:grid;gap:var(--gap)}
+.hero{display:grid;grid-template-columns:1.35fr 1fr;align-items:center;gap:24px;padding:clamp(30px,4vw,64px) clamp(24px,3vw,44px)}
+.hero h2{font-size:clamp(28px,3vw,42px)}
+.hero img{width:100%;max-width:420px;justify-self:center}
+.home p{color:var(--muted);margin-top:8px}
+.lookup{display:flex;align-items:center;gap:6px;border:var(--line);border-radius:40px;padding:6px;margin-top:26px;max-width:490px}
+.lookup:focus-within{outline:2px solid var(--ink)}
+.hero>div{min-width:0}
+.lookup input{flex:1;padding:10px 0 10px 14px;outline:none;border:none}
+.lookup button{flex:none}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.shortcuts a{padding:var(--gutter);text-decoration:none}
+.shortcuts a:hover{border-color:#999}
+.shortcuts span{display:inline-grid;place-items:center;background:var(--soft);height:48px;width:48px;border-radius:14px;margin-bottom:20px}
+.shortcuts a>svg{float:right;transform:rotate(-45deg);margin:10px 0}
+.shortcuts span svg{width:25px;height:25px}
+@media(max-width:899.98px){
+  .hero,.shortcuts{grid-template-columns:minmax(0,1fr)}
+  .hero{padding:20px;gap:14px}
+  .hero img{max-width:225px;grid-row:1}
+  .lookup{margin-top:18px;max-width:none}
+  .shortcuts span{margin-bottom:10px}
+}
+@media(max-width:380px){
+  .lookup button{padding:11px 14px}
+  .lookup svg{display:none}
+}

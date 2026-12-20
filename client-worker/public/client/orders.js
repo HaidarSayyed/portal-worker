@@ -52,7 +52,7 @@ function render() {
     if (r.approved_pod_key) {
       const link = add(actions,'a','POD','button')
       link.href = '/api/public/pod/' + awb
-      link.download = 'EagleOps-POD-' + r.house_awb + '.jpg'
+      link.download = 'EAGLE-POD-' + r.house_awb + '.jpg'
     }
   }
   $('#count').textContent = fragment.childElementCount
@@ -121,6 +121,7 @@ if (['127.0.0.1','localhost'].includes(location.hostname)) keyInput.placeholder 
 function lock() {
   controller?.abort()
   sessionStorage.removeItem(storageKey)
+  window.dispatchEvent(new Event('billingchange'))
   keyInput.value = search.value = ''
   statement.close()
   $('#paper').replaceChildren()
@@ -162,6 +163,7 @@ async function load(key) {
     }
     if (signal.aborted) return
     sessionStorage.setItem(storageKey,key)
+    window.dispatchEvent(new Event('billingchange'))
     keyInput.value = ''
     unlock.close()
     populate(rows)

@@ -1,5 +1,4 @@
-.orders main{max-width:1160px}
-.orders .summary{margin:24px 0}
+.orders .summary{margin:16px 0}
 .orders .summary dd{font:500 clamp(18px,2.6vw,30px) SourceCode,monospace}
 .orders .heading{padding:20px}
 .orders #filters{margin:0;gap:5px}
@@ -28,7 +27,7 @@
 .amounts div:last-child dt{font-weight:bold;color:#111}
 #print{margin-top:18px}
 #paper{display:none}
-@media(max-width:760px){
+@media(max-width:899.98px){
   .orders .toolbar input{max-width:none}
   .orders td{align-items:center}
   .orders td:last-child{justify-content:flex-end}
@@ -47,5 +46,21 @@
 }
 .orders main>div:first-child .row{flex-wrap:wrap}
 @media print{
-  #paper .brand,#paper h2{white-space:nowrap;flex:none}
+  #paper h2{white-space:nowrap;flex:none}
+}
+.invoice-brand{font:700 19px/1.3 RedHat,Arial,sans-serif}
+#statement .controls{gap:12px}
+#statement .controls label{min-width:0}
+#month{max-width:100%}
+.orders #invoice{min-height:44px}
+@media(max-width:899.98px){
+  .orders .summary dd{font-size:clamp(16px,4.4vw,22px)}
+  .orders .toolbar input{order:2}
+  #statement .controls{align-items:end}
+  .orders td .button{padding:11px 16px}
+}
+@media(max-width:400px){
+  #statement{padding:14px}
+  #month{display:block;margin-top:4px}
+  .orders #invoice{padding:11px 14px}
 }

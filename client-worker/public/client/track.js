@@ -46,7 +46,7 @@ form.onsubmit = async event => {
     const proof = document.createElement(s.approved_pod_key ? 'a' : 'span')
     if (s.approved_pod_key) {
       proof.href = '/api/public/pod/' + encodeURIComponent(s.house_awb)
-      proof.download = 'EagleOps-POD-' + s.house_awb + '.jpg'
+      proof.download = 'EAGLE-POD-' + s.house_awb + '.jpg'
       proof.className = 'button primary'
       proof.textContent = 'Download Branded POD'
     } else {

@@ -1,12 +1,18 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Vendor Settlement Ledger · Eagle Ops</title>
-<link rel="icon" href="/eagle.svg"><link rel="stylesheet" href="/eagle.css">
+<title>Margin Ledger · EAGLE — Speed Express Courier &amp; Cargo</title>
+<link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ops/ledger.css"><script type="module" src="/ops/ledger.js"></script>
 <script src="/ops/shipments.js"></script></head><body class="tower ledger">
-<header><a class="brand" href="/"><img src="/eagle.svg" alt="">Eagle Ops · Control Tower</a>
-<nav class="tabs" aria-label="Control tower"><a href="/ops/dispatch.html">Dispatch</a><a aria-current="page" href="/ops/ledger.html">Ledger</a><a href="/ops/dispatch.html#proofs">POD Verification</a></nav><button id="lock">Lock desk</button></header>
+<aside class="shell" aria-label="OPS CONTROL TOWER">
+  <div class="mast"><a href="/"><img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO"></a><span class="badge">OPS CONTROL TOWER</span><strong>Margin Ledger</strong></div>
+  <nav aria-label="Main navigation">
+    <a href="/ops/dispatch.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17V5h11v12H8M14 9h4l4 5v3h-2M14 17h2M8 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0M21 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0"/></svg><span>Dispatch Desk</span><span class="short">Dispatch</span></a>
+    <a href="/ops/ledger.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3v17h17M9 16v-5M14 16V6M19 16V9"/></svg><span>Margin Ledger</span><span class="short">Ledger</span></a>
+    <button type="button" class="session" id="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg><span>Lock Session</span><span class="short">Lock</span></button>
+  </nav>
+</aside>
 <main>
 <div class="row between"><h1>Vendor Settlement Ledger</h1><button id="refresh">↻ Refresh</button></div>
 <p id="notice" role="status"></p>
@@ -33,9 +39,11 @@
 <table><thead><tr><th>House AWB</th><th>Client</th><th>Vendor &amp; Vendor AWB</th><th>Weight (kg)</th><th>Selling Price</th><th>Buying Cost</th><th>Net Profit</th><th>Status</th></tr></thead>
 <tbody></tbody></table><p id="empty" hidden>No shipments match these filters.</p>
 </section></div></main>
-<dialog id="access" aria-labelledby="accessTitle"><form>
+<dialog class="gate" id="access" aria-labelledby="accessTitle"><form>
+  <img class="lockup" src="/assets/eagle-logo.svg" alt="EAGLE — SPEED EXPRESS COURIER &amp; CARGO">
+  <span class="badge">OPS CONTROL TOWER</span>
 <h2 id="accessTitle">Unlock settlement ledger</h2>
 <label>Ops API key<input required type="password" autocomplete="off" id="key" placeholder="Enter your key"></label>
 <small>Saved for this tab only.</small><p role="status"></p>
-<div class="row"><button class="primary">Unlock</button></div></form></dialog>
+<div class="row"><button class="primary">Unlock session</button></div></form></dialog>
 </body></html>

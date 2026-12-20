@@ -132,7 +132,7 @@ $('#only').onclick = () => {
 $('#export').onclick = () => {
   const link = document.createElement('a')
   link.href = URL.createObjectURL(new Blob([csv(visible)],{type:'text/csv;charset=utf-8'}))
-  link.download = 'EagleOps-Ledger-' + dateOf(istDay(Date.now())) + '.csv'
+  link.download = 'EAGLE-Ledger-' + dateOf(istDay(Date.now())) + '.csv'
   link.click()
   setTimeout(()=>URL.revokeObjectURL(link.href),1000)
 }

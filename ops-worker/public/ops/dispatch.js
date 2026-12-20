@@ -77,12 +77,10 @@ cost.oninput = estimate
 function switchDesk() {
   if (location.hash === '#profit') return location.replace('/ops/ledger.html')
   const proofs = location.hash === '#proofs'
-  for (const a of document.querySelectorAll('.tabs a')) {
-    if (a.pathname.endsWith('dispatch.html') && a.hash === (proofs ? '#proofs' : '')) a.setAttribute('aria-current','page')
-    else a.removeAttribute('aria-current')
-  }
+  $('#proofLink').href = proofs ? '#dispatch' : '#proofs'
+  $('#proofLink').textContent = proofs ? 'All shipments' : 'POD Queue'
   $('h1').textContent = proofs ? 'POD Verification & Redaction' : 'Vendor Dispatch & AWB Mapping'
-  document.title = $('h1').textContent + ' · Eagle Ops'
+  document.title = $('h1').textContent + ' · EAGLE — Speed Express Courier & Cargo'
   $('#queue').textContent = proofs ? 'POD Queue' : 'Active Dispatch Queue'
   $('#book').hidden = !local || proofs
   filter = proofs ? 'pending' : 'all'

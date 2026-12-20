@@ -53,7 +53,11 @@ const openPod = (() => {
     page.fillRect(0, 0, preview.width, preview.height)
     page.fillStyle = '#111'
     page.font = 'bold 54px Arial'
-    page.fillText('Eagle Ops · Proof of Delivery', 60, 95)
+    page.fillText('EAGLE', 60, 77)
+    page.font = 'bold 24px Arial'
+    page.fillText('SPEED EXPRESS COURIER & CARGO', 60, 115)
+    page.font = 'bold 46px Arial'
+    page.fillText('Proof of Delivery', 765, 90, 375)
     page.font = '36px Arial'
     page.fillText('House AWB   ' + row.house_awb, 60, 180, 1080)
     page.fillText('Route   ' + row.origin_pin + ' → ' + row.dest_pin, 60, 240, 1080)
